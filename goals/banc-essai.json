@@ -1,0 +1,82 @@
+{
+  "name": "Banc d'essai : liste déroulante, liste longue, case, repli",
+  "steps": [
+    {
+      "do": "open_app",
+      "command": "python3 /workspace/orelia-dev/desktop-observe-tests/banc_gtk.py",
+      "window": {
+        "title": "Banc"
+      },
+      "reuse": true
+    },
+    {
+      "do": "click",
+      "target": {
+        "role": "combo box"
+      },
+      "expect": {
+        "element": {
+          "name": "Bleu",
+          "role": "menu item"
+        }
+      },
+      "label": "ouvrir la liste déroulante"
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "Bleu",
+        "role": "menu item"
+      },
+      "expect": {
+        "gone": {
+          "name": "Bleu",
+          "role": "menu item"
+        }
+      }
+    },
+    {
+      "do": "assert_text",
+      "target": {
+        "role": "combo box"
+      },
+      "contains": "Bleu"
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "Élément 150"
+      },
+      "label": "ligne hors champ d'une longue liste"
+    },
+    {
+      "do": "double_click",
+      "target": {
+        "name": "Element 151"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "Bouton qui n'existe pas",
+        "role": "button"
+      },
+      "alternates": [
+        {
+          "name": "Incrémenter",
+          "role": "button"
+        },
+        {
+          "role": "check box"
+        }
+      ],
+      "timeout_ms": 3000,
+      "label": "cible absente → cible de repli"
+    },
+    {
+      "do": "assert_file",
+      "path": "/workspace/orelia-dev/desktop-observe-tests/banc.log",
+      "contains": "Élément 151"
+    }
+  ]
+}

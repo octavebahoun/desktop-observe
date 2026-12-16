@@ -1,0 +1,79 @@
+{
+  "name": "Galculator : 55 × 45 = 2475",
+  "steps": [
+    {
+      "do": "open_app",
+      "name": "Galculator",
+      "window": {
+        "class": "galculator"
+      },
+      "reuse": true
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "AC",
+        "role": "button",
+        "exact": true
+      },
+      "verify": "none"
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "5",
+        "role": "button",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "5",
+        "role": "button",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "*",
+        "role": "button",
+        "exact": true
+      },
+      "verify": "none"
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "4",
+        "role": "button",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "5",
+        "role": "button",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "=",
+        "role": "button",
+        "exact": true
+      }
+    },
+    {
+      "do": "assert_text",
+      "target": {
+        "role": "text",
+        "app": "galculator"
+      },
+      "contains": "2475"
+    }
+  ]
+}

@@ -1,0 +1,93 @@
+{
+  "name": "Mousepad : écrire puis Enregistrer sous",
+  "handlers": [
+    {
+      "name": "restauration de session Mousepad",
+      "when": {
+        "text": "previous session did not end normally"
+      },
+      "then": {
+        "do": "click",
+        "target": {
+          "name": "No",
+          "role": "button",
+          "exact": true
+        },
+        "expect": {
+          "gone": {
+            "contains": "previous session"
+          }
+        }
+      }
+    }
+  ],
+  "steps": [
+    {
+      "do": "run",
+      "command": "mkdir -p /workspace/orelia-dev/desktop-observe-tests/agent-sorties",
+      "label": "dossier de sortie"
+    },
+    {
+      "do": "open_app",
+      "command": "mousepad --opening-mode=window",
+      "window": {
+        "class": "mousepad"
+      },
+      "label": "nouvelle fenêtre Mousepad"
+    },
+    {
+      "do": "type",
+      "target": {
+        "role": "text",
+        "app": "mousepad"
+      },
+      "text": "Rapport de l'agent\nLigne 2 : é à ç œ ✓ 😀\nFin"
+    },
+    {
+      "do": "menu",
+      "app": "mousepad",
+      "path": "File > Save As...",
+      "expect": {
+        "focused": "Save As"
+      }
+    },
+    {
+      "do": "set_text",
+      "target": {
+        "role": "text",
+        "window": "Save As"
+      },
+      "text": "/workspace/orelia-dev/desktop-observe-tests/agent-sorties/agent-mousepad-${TS}.txt"
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "Save",
+        "role": "button",
+        "window": "Save As",
+        "exact": true
+      },
+      "expect": {
+        "window_gone": "Save As"
+      }
+    },
+    {
+      "do": "assert_file",
+      "path": "/workspace/orelia-dev/desktop-observe-tests/agent-sorties/agent-mousepad-${TS}.txt",
+      "contains": "Ligne 2 : é à ç œ ✓ 😀"
+    },
+    {
+      "do": "assert_text",
+      "contains": "agent-mousepad-",
+      "label": "titre/onglet avec le nom du fichier",
+      "optional": true
+    },
+    {
+      "do": "window",
+      "op": "close",
+      "window": {
+        "title": "agent-mousepad-"
+      }
+    }
+  ]
+}

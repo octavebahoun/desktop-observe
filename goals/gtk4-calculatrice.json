@@ -1,0 +1,110 @@
+{
+  "name": "Recherche d'app + GNOME Calculator (GTK4) : 12 × 12 = 144",
+  "steps": [
+    {
+      "do": "open_app",
+      "command": "xfce4-appfinder",
+      "window": {
+        "title": "Application Finder"
+      }
+    },
+    {
+      "do": "type",
+      "target": {
+        "role": "text",
+        "app": "xfce4-appfinder"
+      },
+      "text": "calcul",
+      "verify": "none"
+    },
+    {
+      "do": "wait",
+      "element": {
+        "contains": "Perform arithmetic"
+      },
+      "timeout_ms": 4000
+    },
+    {
+      "do": "double_click",
+      "target": {
+        "contains": "Perform arithmetic"
+      },
+      "expect": {
+        "focused": "Calculator"
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "C",
+        "role": "button",
+        "app": "gnome-calculator",
+        "exact": true
+      },
+      "verify": "none"
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "1",
+        "role": "button",
+        "app": "gnome-calculator",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "2",
+        "role": "button",
+        "app": "gnome-calculator",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "×",
+        "role": "button",
+        "app": "gnome-calculator",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "1",
+        "role": "button",
+        "app": "gnome-calculator",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "2",
+        "role": "button",
+        "app": "gnome-calculator",
+        "exact": true
+      }
+    },
+    {
+      "do": "click",
+      "target": {
+        "name": "=",
+        "role": "button",
+        "app": "gnome-calculator",
+        "exact": true
+      }
+    },
+    {
+      "do": "assert_text",
+      "target": {
+        "role": "text",
+        "app": "gnome-calculator",
+        "nth": 0
+      },
+      "contains": "144"
+    }
+  ]
+}

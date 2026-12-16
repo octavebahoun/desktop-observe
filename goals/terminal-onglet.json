@@ -1,0 +1,93 @@
+{
+  "name": "Terminal : commande, nouvel onglet par le menu",
+  "steps": [
+    {
+      "do": "open_app",
+      "command": "xfce4-terminal --disable-server --working-directory=/tmp",
+      "window": {
+        "class": "xfce4-terminal"
+      }
+    },
+    {
+      "do": "type",
+      "target": {
+        "role": "terminal"
+      },
+      "text": "echo AGENT_$((6*7))",
+      "verify": "none"
+    },
+    {
+      "do": "key",
+      "key": "Return"
+    },
+    {
+      "do": "assert_text",
+      "target": {
+        "role": "terminal"
+      },
+      "contains": "AGENT_42"
+    },
+    {
+      "do": "menu",
+      "path": "File > Open Tab",
+      "expect": {
+        "count": {
+          "target": {
+            "role": "page tab"
+          },
+          "min": 2
+        }
+      }
+    },
+    {
+      "do": "type",
+      "target": {
+        "role": "terminal"
+      },
+      "text": "echo ONGLET_$((1+1))",
+      "verify": "none"
+    },
+    {
+      "do": "key",
+      "key": "Return"
+    },
+    {
+      "do": "assert_text",
+      "target": {
+        "role": "terminal"
+      },
+      "contains": "ONGLET_2"
+    },
+    {
+      "do": "type",
+      "text": "exit",
+      "verify": "none"
+    },
+    {
+      "do": "key",
+      "key": "Return",
+      "expect": {
+        "count": {
+          "target": {
+            "role": "page tab"
+          },
+          "max": 1
+        }
+      },
+      "label": "fermer l'onglet 2 (il reste au plus 1 onglet)"
+    },
+    {
+      "do": "type",
+      "text": "exit",
+      "verify": "none"
+    },
+    {
+      "do": "key",
+      "key": "Return",
+      "label": "fermer le terminal",
+      "expect": {
+        "window_gone": "/tmp"
+      }
+    }
+  ]
+}

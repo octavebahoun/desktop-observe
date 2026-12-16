@@ -171,3 +171,10 @@ glisser le PDF de `Téléchargements/test` vers `dossier recevant`.
   combos, curseurs, onglets, ouverture d'apps, gestion des fenêtres, GTK4.
 - Protocole complet, exemples JSON, résultats et limites : voir `PROTOCOLE.md`.
 - Avertissement `private_interfaces` corrigé ; le marqueur ne saute plus en (0,0).
+
+
+## Boucle de décision sans IA (branche `feat/boucle-decision`)
+
+- Binaire `agent` (`src/bin/agent/`) : objectifs en JSON (`goals/`), boucle
+  observer → cibler → choisir le moyen (AT-SPI, souris, clavier) → agir →
+  vérifier → réessayer, imprévus, rapport par étape. Voir `AGENT.md`.

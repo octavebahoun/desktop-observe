@@ -1,0 +1,63 @@
+{
+  "name": "Thunar : glisser un fichier dans un dossier",
+  "steps": [
+    {
+      "do": "run",
+      "command": "D=/workspace/orelia-dev/desktop-observe-tests/agent-sorties/thunar-${TS}; mkdir -p \"$D/classeur\" && printf 'contenu de test\\n' > \"$D/rapport.txt\"",
+      "label": "dossier de test"
+    },
+    {
+      "do": "open_app",
+      "command": "thunar /workspace/orelia-dev/desktop-observe-tests/agent-sorties/thunar-${TS}",
+      "window": {
+        "title": "thunar-${TS}"
+      }
+    },
+    {
+      "do": "wait",
+      "element": {
+        "name": "rapport.txt"
+      },
+      "timeout_ms": 5000
+    },
+    {
+      "do": "drag",
+      "from": {
+        "name": "rapport.txt"
+      },
+      "to": {
+        "name": "classeur"
+      },
+      "expect": {
+        "gone": {
+          "name": "rapport.txt"
+        }
+      }
+    },
+    {
+      "do": "assert_file",
+      "path": "/workspace/orelia-dev/desktop-observe-tests/agent-sorties/thunar-${TS}/classeur/rapport.txt",
+      "contains": "contenu de test"
+    },
+    {
+      "do": "double_click",
+      "target": {
+        "name": "classeur"
+      },
+      "expect": {
+        "focused": "classeur"
+      }
+    },
+    {
+      "do": "assert_text",
+      "contains": "rapport.txt"
+    },
+    {
+      "do": "window",
+      "op": "close",
+      "window": {
+        "title": "classeur"
+      }
+    }
+  ]
+}
