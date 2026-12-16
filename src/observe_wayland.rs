@@ -1,14 +1,11 @@
 use crate::join_all::join_all;
 use crate::json::esc;
-use atspi::connection::common::events::{
-    FocusEvents, KeyboardEvents, MouseEvents, ObjectEvents, WindowEvents,
-};
 use atspi::proxy::accessible::ObjectRefExt;
-use atspi::{AccessibilityConnection, ObjectRefOwned, State};
+use atspi::{ObjectRefOwned, State};
+use crate::atspi_conn::{conn, profile_on, root};
+use crate::text_match::title_score;
 use std::future::Future;
 use std::pin::Pin;
-use std::collections::HashSet;
-use std::sync::OnceLock;
 use std::time::Instant;
 
 // Native AT-SPI observe (works on Wayland and X11): desktop apps with
@@ -19,31 +16,6 @@ use std::time::Instant;
 // App queries run concurrently in two phases: (1) app name + children
 // refs, (2) title + focused state of every child window.
 // Set DESKTOP_OBSERVE_PROFILE=1 to log per-phase/per-app timings to stderr.
-static ATSPICONN: OnceLock<AccessibilityConnection> = OnceLock::new();
-
-async fn atspi() -> Option<&'static AccessibilityConnection> {
-    if let Some(c) = ATSPICONN.get() {
-        return Some(c);
-    }
-    match AccessibilityConnection::new().await {
-        Ok(c) => {
-            // Silent screen-reader posture: declare accessibility enabled
-            // and register as an event listener (like Orca, minus speech).
-            // Some Electron apps only build their AX tree once a listener
-            // exists. The event stream itself is not drained yet.
-            let _ = atspi::connection::set_session_accessibility(true).await;
-            let _ = c.register_event::<KeyboardEvents>().await;
-            let _ = c.register_event::<MouseEvents>().await;
-            let _ = c.register_event::<ObjectEvents>().await;
-            let _ = c.register_event::<WindowEvents>().await;
-            let _ = c.register_event::<FocusEvents>().await;
-            let _ = ATSPICONN.set(c);
-            ATSPICONN.get()
-        }
-        Err(_) => None,
-    }
-}
-
 type Phase1Item = Option<(String, Vec<ObjectRefOwned>, u128)>;
 type WindowInfo = (
     String,
@@ -61,32 +33,13 @@ struct WinEntry {
 }
 type BoxFut<T> = Pin<Box<dyn Future<Output = T> + Send>>;
 
-// Token-overlap similarity (Jaccard): AT-SPI and Mutter titles for the
-// same window differ (media suffixes, spinner glyphs), exact equality
-// is too fragile to match them.
-fn title_score(a: &str, b: &str) -> f64 {
-    let sa: HashSet<&str> = a.split_whitespace().collect();
-    let sb: HashSet<&str> = b.split_whitespace().collect();
-    if sa.is_empty() || sb.is_empty() {
-        return 0.0;
-    }
-    let inter = sa.intersection(&sb).count() as f64;
-    let union = sa.union(&sb).count() as f64;
-    inter / union
-}
-
-pub(crate) fn profile_on() -> bool {
-    std::env::var_os("DESKTOP_OBSERVE_PROFILE").is_some()
-}
-
 async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
     let mut out: Vec<(String, Vec<WindowInfo>)> = Vec::new();
-    let Some(atspi) = atspi().await else {
+    let Some(conn) = conn().await else {
         return out;
     };
-    let conn = atspi.connection().clone();
     let t_root = Instant::now();
-    let Ok(root) = atspi.root_accessible_on_registry().await else {
+    let Some(root) = root(&conn).await else {
         return out;
     };
     let Ok(apps) = root.get_children().await else {
@@ -273,107 +226,6 @@ async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
         }
     }
     out
-}
-
-// All frames, the focused-frame guess (best title match against the
-// Mutter focused window), and that window's screen offset.
-async fn frame_candidates(
-    conn: &zbus::Connection,
-) -> (Vec<ObjectRefOwned>, Option<ObjectRefOwned>, (i32, i32)) {
-    let Some(atspi) = atspi().await else {
-        return (Vec::new(), None, (0, 0));
-    };
-    let Ok(root) = atspi.root_accessible_on_registry().await else {
-        return (Vec::new(), None, (0, 0));
-    };
-    let Ok(apps) = root.get_children().await else {
-        return (Vec::new(), None, (0, 0));
-    };
-    let focused_pid = crate::focus_gnome::focused_pid().await;
-    let mutter_windows = crate::focus_gnome::windows().await;
-    let fmeta = mutter_windows
-        .iter()
-        .find(|w| Some(w.pid) == focused_pid)
-        .cloned();
-    let offset = fmeta.as_ref().map(|m| (m.x, m.y)).unwrap_or((0, 0));
-    let mut frames: Vec<ObjectRefOwned> = Vec::new();
-    for app_ref in &apps {
-        let Ok(proxy) = app_ref.as_accessible_proxy(conn).await else {
-            continue;
-        };
-        let Ok(app_name) = proxy.name().await else {
-            continue;
-        };
-        if app_name == "gnome-shell" {
-            continue;
-        }
-        if let Ok(children) = proxy.get_children().await {
-            frames.extend(children);
-        }
-    }
-    let mut best: Option<ObjectRefOwned> = None;
-    if let Some(fm) = &fmeta {
-        let mut best_score = 0.0f64;
-        for fr in &frames {
-            let Ok(p) = fr.as_accessible_proxy(conn).await else {
-                continue;
-            };
-            let Ok(title) = p.name().await else {
-                continue;
-            };
-            let s = title_score(title.trim(), &fm.title);
-            if s > best_score {
-                best_score = s;
-                best = Some(fr.clone());
-            }
-        }
-        if best.is_some() && profile_on() {
-            eprintln!("[frame] focused match score={best_score:.2} offset={offset:?}");
-        }
-    }
-    (frames, best, offset)
-}
-
-// Press a button by exact name in the focused window through the
-// AT-SPI Action interface. Returns the screen center of the element
-// (Mutter window offset + window-relative extents) for the marker.
-pub(crate) async fn activate_by_name(
-    name: &str,
-    action_hint: Option<&str>,
-) -> Option<(i32, i32)> {
-    let atspi = atspi().await?;
-    let conn = atspi.connection().clone();
-    let (frames, focused, offset) = frame_candidates(&conn).await;
-    if let Some(fr) = &focused {
-        let (cx, cy) = crate::tree::find_and_press(&conn, fr, name, action_hint).await?;
-        return Some((offset.0 + cx, offset.1 + cy));
-    }
-    for fr in &frames {
-        if let Some((cx, cy)) =
-            crate::tree::find_and_press(&conn, fr, name, action_hint).await
-        {
-            return Some((offset.0 + cx, offset.1 + cy));
-        }
-    }
-    None
-}
-
-// Give keyboard focus to an element by exact name in the focused
-// window (Component.GrabFocus). Returns its screen center.
-pub(crate) async fn focus_by_name(name: &str) -> Option<(i32, i32)> {
-    let atspi = atspi().await?;
-    let conn = atspi.connection().clone();
-    let (frames, focused, offset) = frame_candidates(&conn).await;
-    if let Some(fr) = &focused {
-        let (cx, cy) = crate::tree::find_and_grab(&conn, fr, name).await?;
-        return Some((offset.0 + cx, offset.1 + cy));
-    }
-    for fr in &frames {
-        if let Some((cx, cy)) = crate::tree::find_and_grab(&conn, fr, name).await {
-            return Some((offset.0 + cx, offset.1 + cy));
-        }
-    }
-    None
 }
 
 pub fn observe_wayland() -> String {

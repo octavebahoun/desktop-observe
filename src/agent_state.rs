@@ -63,14 +63,21 @@ pub fn record_action(x: i32, y: i32, action: &str) {
     record(x, y, action);
 }
 
+// Keyboard actions have no coordinates: keep the last known cursor
+// (or none) instead of jumping to (0,0), only update the action.
+fn record_no_point(action: &str) {
+    if let Ok(mut s) = STATE.lock() {
+        s.last_action = action.to_string();
+        s.updated_at = now_secs();
+    }
+}
+
 pub fn record_key() {
-    let s = snapshot();
-    record(s.x.unwrap_or(0), s.y.unwrap_or(0), "key");
+    record_no_point("key");
 }
 
 pub fn record_type() {
-    let s = snapshot();
-    record(s.x.unwrap_or(0), s.y.unwrap_or(0), "type");
+    record_no_point("type");
 }
 
 pub fn json_fields() -> String {

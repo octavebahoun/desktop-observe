@@ -12,7 +12,11 @@ use x11rb::wrapper::ConnectionExt as _;
 // Started lazily on the first act, lives in this process.
 static STARTED: OnceLock<()> = OnceLock::new();
 
+// DESKTOP_OBSERVE_MARKER=0 disables the marker window.
 pub fn ensure_started() {
+    if std::env::var("DESKTOP_OBSERVE_MARKER").map(|v| v == "0").unwrap_or(false) {
+        return;
+    }
     if STARTED.get().is_none() {
         let _ = STARTED.set(());
         std::thread::spawn(run);
