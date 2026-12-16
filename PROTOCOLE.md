@@ -2,6 +2,7 @@
 
 Serveur local : TCP `127.0.0.1:8765` (`DESKTOP_OBSERVE_ADDR` pour changer).
 Une requête JSON **sur une seule ligne** → une réponse JSON sur une ligne.
+Une ligne qui n'est pas du JSON ferme la connexion (sécurité : bloque les requêtes HTTP des pages web).
 Plusieurs requêtes possibles sur la même connexion. Les retours à la ligne
 dans un texte s'écrivent `\n` (échappés), jamais en brut.
 
