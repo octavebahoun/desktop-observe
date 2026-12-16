@@ -66,9 +66,42 @@ pub fn move_pointer(x: i32, y: i32) {
     }
 }
 
+// Two single clicks on the same spot inside the double-click time
+// would be read as one double click by the toolkit (galculator "5","5"
+// gave "5"). Single clicks are spaced out past that window.
+static LAST_CLICK: std::sync::Mutex<Option<(std::time::Instant, i32, i32, i32)>> = std::sync::Mutex::new(None);
+const DOUBLE_CLICK_MS: u128 = 500;
+
+fn space_out_click(x: i32, y: i32, button: i32, count: i32) {
+    if let Ok(mut g) = LAST_CLICK.lock() {
+        if count == 1 {
+            if let Some((t, lx, ly, lb)) = *g {
+                let el = t.elapsed().as_millis();
+                if lb == button && (lx - x).abs() <= 4 && (ly - y).abs() <= 4 && el < DOUBLE_CLICK_MS {
+                    sleep(Duration::from_millis((DOUBLE_CLICK_MS - el) as u64 + 20));
+                }
+            }
+        }
+        *g = Some((std::time::Instant::now() + Duration::from_millis(0), x, y, button));
+    }
+}
+
+fn note_click_done(x: i32, y: i32, button: i32) {
+    if let Ok(mut g) = LAST_CLICK.lock() {
+        *g = Some((std::time::Instant::now(), x, y, button));
+    }
+}
+
 // count = 2 for a double click, 3 for triple (select a line).
 pub fn click_at(x: i32, y: i32, button: i32, count: i32) {
     let count = count.clamp(1, 5);
+    space_out_click(x, y, button, count);
+    click_now(x, y, button, count);
+    note_click_done(x, y, button);
+}
+
+fn click_now(x: i32, y: i32, button: i32, count: i32) {
+    crate::marker::hide_for_input();
     if use_ydotool() {
         move_pointer(x, y);
         let hex = format!("{:#x}", 0xC0 | btn_code(button));
@@ -81,6 +114,12 @@ pub fn click_at(x: i32, y: i32, button: i32, count: i32) {
     } else {
         let bs = button.to_string();
         let cs = count.to_string();
+        // Approach from one pixel away: a real motion event makes the
+        // widget see the pointer enter (GTK buttons ignore a release
+        // when they missed the Enter, e.g. second click on the same
+        // spot after a window was mapped or raised over it).
+        run_xdotool(&["mousemove", "--sync", &(x + 1).to_string(), &(y + 1).to_string()]);
+        sleep(Duration::from_millis(15));
         run_xdotool(&["mousemove", "--sync", &x.to_string(), &y.to_string()]);
         sleep(Duration::from_millis(40));
         run_xdotool(&["click", "--repeat", &cs, "--delay", "80", &bs]);
@@ -88,6 +127,7 @@ pub fn click_at(x: i32, y: i32, button: i32, count: i32) {
 }
 
 pub fn long_press_at(x: i32, y: i32, button: i32, ms: u64) {
+    crate::marker::hide_for_input();
     if use_ydotool() {
         move_pointer(x, y);
         let (down, up) = (
@@ -109,6 +149,7 @@ pub fn long_press_at(x: i32, y: i32, button: i32, ms: u64) {
 // their drag threshold), hover on the drop target, release.
 // modifiers: keys held during the drag ("ctrl" copies in file managers).
 pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold_ms: u64, modifiers: &[String]) {
+    crate::marker::hide_for_input();
     let steps = if steps > 0 {
         steps.clamp(2, 200)
     } else {
@@ -159,6 +200,7 @@ pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold
 
 // direction: up/down/left/right; amount = wheel notches.
 pub fn scroll_at(x: Option<(i32, i32)>, direction: &str, amount: i32) -> bool {
+    crate::marker::hide_for_input();
     let amount = amount.clamp(1, 50);
     if use_ydotool() {
         if let Some((x, y)) = x {
