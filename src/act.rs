@@ -49,8 +49,30 @@ async fn resolve(req: &Value) -> Result<(zbus::Connection, Found), String> {
     Ok((c, f))
 }
 
-// Point to act on: explicit x/y, else the target's center (plus
-// optional dx/dy offset inside it).
+// Where inside an element to aim: "anchor" center (default) | left |
+// right | top | bottom (a few pixels in from that edge: file names
+// sit at the left of wide list rows), then dx/dy offsets. Read from
+// the request or from the target object itself.
+fn aim(req: &Value, f: &Found) -> (i32, i32) {
+    let t = req.get("target").filter(|t| t.is_object());
+    let pick = |k: &str| t.and_then(|t| t.get(k)).or_else(|| req.get(k));
+    let anchor = pick("anchor").and_then(|v| v.as_str()).unwrap_or("center");
+    let (cx, cy) = f.center();
+    let inset = |len: i32| (len / 2).min(30);
+    let (x, y) = match anchor {
+        "left" => (f.x + inset(f.width), cy),
+        "right" => (f.x + f.width - inset(f.width), cy),
+        "top" => (cx, f.y + inset(f.height)),
+        "bottom" => (cx, f.y + f.height - inset(f.height)),
+        _ => (cx, cy),
+    };
+    let dx = pick("dx").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
+    let dy = pick("dy").and_then(|v| v.as_i64()).unwrap_or(0) as i32;
+    (x + dx, y + dy)
+}
+
+// Point to act on: explicit x/y, else a point of the target element
+// (see aim).
 async fn point(req: &Value) -> Result<((i32, i32), Option<Found>), String> {
     if let (Some(x), Some(y)) = (geti(req, "x"), geti(req, "y")) {
         return Ok(((x, y), None));
@@ -65,11 +87,9 @@ async fn point(req: &Value) -> Result<((i32, i32), Option<Found>), String> {
             return Err(format!("element {:?} ({}) has no on-screen rectangle", f.name, f.role));
         }
         let f2 = Found { x: f.offset.0 + x, y: f.offset.1 + y, width: w, height: h, ..f };
-        let (cx, cy) = f2.center();
-        return Ok(((cx + geti(req, "dx").unwrap_or(0), cy + geti(req, "dy").unwrap_or(0)), Some(f2)));
+        return Ok((aim(req, &f2), Some(f2)));
     }
-    let (cx, cy) = f.center();
-    Ok(((cx + geti(req, "dx").unwrap_or(0), cy + geti(req, "dy").unwrap_or(0)), Some(f)))
+    Ok((aim(req, &f), Some(f)))
 }
 
 fn el(f: &Option<Found>) -> Value {

@@ -148,11 +148,15 @@ fn ref_key(r: &ObjectRefOwned) -> (String, String) {
     )
 }
 
+// GetItems field order is (…, name, role, description, …): atspi
+// maps the accessible NAME to short_name and the DESCRIPTION to name.
+// The name is what the user sees (menu label "Rename..."), the
+// description is a tooltip ("Rename the selected file"): name first.
 fn cache_item_name(item: &CacheItem) -> &str {
-    if item.name.trim().is_empty() {
-        &item.short_name
-    } else {
+    if item.short_name.trim().is_empty() {
         &item.name
+    } else {
+        &item.short_name
     }
 }
 
@@ -193,6 +197,15 @@ fn push_element(out: &mut Vec<Element>, name: &str, role: &str, st: &StateBits, 
     });
 }
 
+// Containers whose items are created lazily by the toolkit and are
+// missing from the AT-SPI cache (GTK3 tree views: Thunar list, file
+// chooser, places sidebar). Their subtree is walked live instead.
+fn is_lazy_container(role: &str) -> bool {
+    matches!(role, "tree table" | "table" | "tree" | "list" | "list box" | "layered pane")
+}
+
+type LazySpot = (usize, ObjectRefOwned, usize);
+
 #[allow(clippy::too_many_arguments)]
 fn emit_cache(
     items: &[CacheItem],
@@ -204,6 +217,7 @@ fn emit_cache(
     refs: &mut Vec<Option<ObjectRefOwned>>,
     visited: &mut usize,
     truncated: &mut bool,
+    lazy: &mut Vec<LazySpot>,
 ) {
     if *visited >= MAX_VISITED || depth > MAX_DEPTH {
         *truncated = true;
@@ -223,8 +237,12 @@ fn emit_cache(
         push_element(out, name, role, &st, depth);
         refs.push(Some(item.object.clone()));
     }
+    if depth > 0 && is_lazy_container(role) {
+        lazy.push((out.len(), item.object.clone(), depth));
+        return;
+    }
     for &c in &children[idx] {
-        emit_cache(items, children, c, depth + 1, child_parent_name, out, refs, visited, truncated);
+        emit_cache(items, children, c, depth + 1, child_parent_name, out, refs, visited, truncated, lazy);
     }
 }
 
@@ -272,7 +290,33 @@ async fn extract_window_cache(
     let mut refs: Vec<Option<ObjectRefOwned>> = Vec::new();
     let mut visited = 0usize;
     let mut truncated = items.len() > MAX_VISITED;
-    emit_cache(&items, &children, frame_idx, 0, None, &mut out, &mut refs, &mut visited, &mut truncated);
+    let mut lazy: Vec<LazySpot> = Vec::new();
+    emit_cache(&items, &children, frame_idx, 0, None, &mut out, &mut refs, &mut visited, &mut truncated, &mut lazy);
+    // Splice live walks of lazy containers, last first so earlier
+    // insertion points stay valid.
+    for (pos, obj, depth) in lazy.into_iter().rev() {
+        let budget = Arc::new(AtomicUsize::new(0));
+        let tr = Arc::new(AtomicBool::new(false));
+        let tree = fetch_tree(conn.clone(), obj, depth, budget, tr.clone()).await;
+        let mut nodes: Vec<RawNode> = Vec::new();
+        flatten_tree(&tree, None, depth, &mut nodes);
+        let mut sub_out: Vec<Element> = Vec::new();
+        let mut sub_refs: Vec<Option<ObjectRefOwned>> = Vec::new();
+        if let Some(root) = nodes.first() {
+            for c in root.children.clone() {
+                emit(&nodes, c, None, &mut sub_out, &mut sub_refs);
+            }
+        }
+        if tr.load(Ordering::Relaxed) {
+            truncated = true;
+        }
+        let room = MAX_ELEMENTS.saturating_sub(out.len());
+        sub_out.truncate(room);
+        sub_refs.truncate(room);
+        let at = pos.min(out.len());
+        out.splice(at..at, sub_out);
+        refs.splice(at..at, sub_refs);
+    }
     if out.len() >= MAX_ELEMENTS {
         truncated = true;
     }
@@ -425,6 +469,21 @@ pub async fn extract_window_full(
             (wels, wrefs, wtr)
         }
     };
+    // Cells of zero-width columns (tree expanders) cannot be clicked
+    // and duplicate the visible cell: drop them.
+    let (mut els, mut refs, tr) = result;
+    let mut i = 0;
+    while i < els.len() {
+        if els[i].role == "table cell" && els[i].width == 0 && els[i].height > 0 {
+            els.remove(i);
+            if i < refs.len() {
+                refs.remove(i);
+            }
+        } else {
+            i += 1;
+        }
+    }
+    let result = (els, refs, tr);
     memo_put(frame, offset, &result);
     result
 }
