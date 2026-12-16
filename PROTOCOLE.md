@@ -169,7 +169,8 @@ Captures dans `/workspace/orelia-dev/desktop-observe-tests/`.
 
 ## Limites connues
 
-- **Wayland : compile, mais non testé** dans cette séance (pas de session GNOME Wayland ici).
+- **Wayland : `observe` et `window activate` testés** (17 décembre 2026, GNOME Shell 50.1
+  headless isolé, deux apps GTK3). Clics et frappe sous Wayland : non testés.
   Les anciennes fonctions Wayland `activate_by_name`/`focus_by_name` sont remplacées
   par la résolution générique de `target.rs`. La correction du nom AT-SPI (cache :
   `short_name` = nom, `name` = description) touche aussi Wayland.
@@ -180,6 +181,9 @@ Captures dans `/workspace/orelia-dev/desktop-observe-tests/`.
 - GTK4 sous X11 : pas de coordonnées écran côté GTK ; position calculée depuis la
   fenêtre (`_GTK_FRAME_EXTENTS` + 12 px). Les boutons de la barre de titre GTK4
   sont décalés de quelques px par GTK : on passe par AT-SPI pour eux.
-- Les opérations `window` sont X11 seulement (EWMH).
+- `window` sous Wayland : `activate` seulement, GNOME seulement, par l'extension
+  `desktop-observe-focus@local` (`ActivateWindow`). Les autres `op` sont X11 (EWMH).
+- L'extension et le serveur vont ensemble : la signature de `GetWindows` a changé
+  (ajout de `id` et `focused`). Après mise à jour de l'extension, se reconnecter.
 - Ordre des éléments = ordre des enfants GTK (une grille peut apparaître à l'envers).
 - `ref` = 18446744073709551615 (usize::MAX) si l'élément n'a pas de référence (rare).

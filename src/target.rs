@@ -165,10 +165,8 @@ pub async fn active_window() -> Option<(i32, String, (i32, i32))> {
         let w = desk.windows.iter().find(|w| w.id == id)?;
         return Some((w.pid, w.title.clone(), (0, 0)));
     }
-    let pid = crate::focus_gnome::focused_pid().await?;
-    let wins = crate::focus_gnome::windows().await;
-    let m = wins.iter().find(|w| w.pid == pid)?;
-    Some((pid, m.title.clone(), (m.x, m.y)))
+    let m = crate::focus_gnome::windows().await.into_iter().find(|w| w.focused)?;
+    Some((m.pid, m.title, (m.x, m.y)))
 }
 
 type AppItem = Option<(String, i32, Vec<ObjectRefOwned>)>;

@@ -3,9 +3,16 @@ import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
 import Shell from 'gi://Shell';
 import {Extension} from 'resource:///org/gnome/shell/extensions/extension.js';
+import * as Main from 'resource:///org/gnome/shell/ui/main.js';
 
 const BUS_NAME = 'org.desktop_observe.Focus';
 const OBJECT_PATH = '/org/desktop_observe/Focus';
+
+const WINDOW_TYPES = [
+    Meta.WindowType.NORMAL,
+    Meta.WindowType.DIALOG,
+    Meta.WindowType.MODAL_DIALOG,
+];
 
 const INTERFACE_XML = `
 <node>
@@ -17,7 +24,11 @@ const INTERFACE_XML = `
       <arg type="b" direction="out" name="focused"/>
     </method>
     <method name="GetWindows">
-      <arg type="a(ssiiiiibii)" direction="out" name="windows"/>
+      <arg type="a(tssiiiiibbii)" direction="out" name="windows"/>
+    </method>
+    <method name="ActivateWindow">
+      <arg type="t" direction="in" name="id"/>
+      <arg type="b" direction="out" name="found"/>
     </method>
     <signal name="FocusChanged">
       <arg type="s" name="app"/>
@@ -59,34 +70,37 @@ class FocusService {
         const rect = w.get_frame_rect();
         const ws = w.get_workspace();
         return [
+            w.get_id(),
             this._appOf(w),
             w.get_title() ?? '',
             w.get_pid(),
             rect.x, rect.y, rect.width, rect.height,
             w.minimized,
+            w.has_focus(),
             ws ? ws.index() : -1,
             w.get_monitor(),
         ];
     }
 
+    // Application windows only: no menus, tooltips, docks or desktop.
+    _windows() {
+        return global.get_window_actors()
+            .map(a => a.get_meta_window())
+            .filter(w => w && WINDOW_TYPES.includes(w.get_window_type()));
+    }
+
     GetWindows() {
-        let wins = [];
-        if (typeof global.display.get_windows === 'function') {
-            wins = global.display.get_windows();
-        } else if (typeof global.get_window_actors === 'function') {
-            wins = global.get_window_actors()
-                .map(a => a.get_meta_window())
-                .filter(w => w !== null);
-        } else if (typeof global.display.get_tab_list === 'function') {
-            wins = global.display.get_tab_list(Meta.TabList.NORMAL, null);
-        }
-        return wins.map(w => {
-            try {
-                return this._windowTuple(w);
-            } catch (e) {
-                return null;
-            }
-        }).filter(t => t !== null);
+        return this._windows().map(w => this._windowTuple(w));
+    }
+
+    // Keyboard focus + front, on the window's workspace. False when the
+    // window no longer exists.
+    ActivateWindow(id) {
+        const w = this._windows().find(win => win.get_id() === id);
+        if (!w)
+            return false;
+        Main.activateWindow(w);
+        return true;
     }
 
     _onFocus() {
@@ -119,10 +133,8 @@ class FocusService {
             this._exported.unexport();
             if (typeof Gio.bus_unown_name === 'function')
                 Gio.bus_unown_name(this._busId);
-            try {
-                this._conn.close(null, null);
-            } catch (e) {
-            }
+            // Ne jamais fermer _conn : c'est la connexion D-Bus partagee de tout
+            // GNOME Shell. La fermer au verrouillage laisse l'ecran noir.
             this._conn = null;
         }
     }
