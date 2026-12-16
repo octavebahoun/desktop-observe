@@ -25,6 +25,9 @@ pub struct XWin {
     pub fullscreen: bool,
     pub above: bool,
     pub wtype: String,
+    // _GTK_FRAME_EXTENTS (left, right, top, bottom): invisible shadow
+    // margins of client-side decorated windows, inside x/y/width/height.
+    pub frame_extents: (i32, i32, i32, i32),
 }
 
 pub struct XDesk {
@@ -164,6 +167,14 @@ fn read_window(conn: &RustConnection, root: u32, id: u32) -> Option<XWin> {
         fullscreen: has("_NET_WM_STATE_FULLSCREEN"),
         above: has("_NET_WM_STATE_ABOVE"),
         wtype,
+        frame_extents: {
+            let fe = prop32(conn, id, atom(conn, "_GTK_FRAME_EXTENTS"));
+            if fe.len() == 4 {
+                (fe[0] as i32, fe[1] as i32, fe[2] as i32, fe[3] as i32)
+            } else {
+                (0, 0, 0, 0)
+            }
+        },
     })
 }
 

@@ -156,6 +156,21 @@ pub async fn select_text(conn: &zbus::Connection, f: &Found, start: i32, end: i3
     if ok { Ok(()) } else { Err("selection refused by the app".into()) }
 }
 
+// Selected text ranges (start, end, text) and the caret offset.
+pub async fn selection(conn: &zbus::Connection, obj: &ObjectRefOwned) -> Option<(Vec<(i32, i32, String)>, i32)> {
+    let t = proxy_for!(TextProxy, conn, obj)?;
+    let n = t.get_n_selections().await.ok()?;
+    let mut out = Vec::new();
+    for i in 0..n.min(8) {
+        if let Ok((a, b)) = t.get_selection(i).await {
+            let s = t.get_text(a, b).await.unwrap_or_default();
+            out.push((a, b, s));
+        }
+    }
+    let caret = t.caret_offset().await.unwrap_or(-1);
+    Some((out, caret))
+}
+
 pub async fn set_caret(conn: &zbus::Connection, f: &Found, offset: i32) -> Result<(), String> {
     let t = proxy_for!(TextProxy, conn, f.obj).ok_or("element has no Text interface")?;
     let offset = if offset < 0 { t.character_count().await.unwrap_or(0) } else { offset };
@@ -211,7 +226,7 @@ pub async fn press_auto(conn: &zbus::Connection, f: &Found, hint: Option<&str>, 
         }
         "atspi" => do_action(conn, f, hint).await.map(|a| format!("atspi:{a}")),
         _ => {
-            if hint.is_none() && f.clickable() {
+            if hint.is_none() && f.clickable() && !crate::tree::approx_coords(&f.obj) {
                 return Ok(pointer(f));
             }
             match do_action(conn, f, hint).await {

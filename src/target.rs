@@ -235,6 +235,7 @@ pub async fn frames(conn: &zbus::Connection) -> Vec<FrameInfo> {
                 None => 0,
             };
             let children = proxy.get_children().await.ok()?;
+            crate::tree::probe_window_coords(&conn, &bus).await;
             Some((name.trim().to_string(), pid, children))
         }));
     }
@@ -268,12 +269,17 @@ pub async fn frames(conn: &zbus::Connection) -> Vec<FrameInfo> {
             offset: (0, 0),
         })
         .collect();
+    if crate::detect::is_x11() {
+        x11_window_offsets(&mut out);
+    }
     if let Some((apid, atitle, offset)) = active {
         let mut best: Option<(usize, f64)> = None;
         for (i, f) in out.iter_mut().enumerate() {
             if f.pid == apid && apid != 0 {
                 f.in_focused_app = true;
-                f.offset = offset;
+                if !crate::detect::is_x11() {
+                    f.offset = offset;
+                }
                 let sc = if f.title == atitle {
                     2.0
                 } else {
@@ -289,6 +295,44 @@ pub async fn frames(conn: &zbus::Connection) -> Vec<FrameInfo> {
         }
     }
     out
+}
+
+// GTK4 frames on X11: window-relative coordinates, so the frame gets
+// the screen origin of its X window. For client-side decorated
+// windows the origin is the client area minus the shadow margins
+// (_GTK_FRAME_EXTENTS) and GTK4's resize border, measured at 12 px on
+// GTK 4.18 (DESKTOP_OBSERVE_GTK4_INSET overrides). Header bar
+// widgets are reported a few px off by GTK itself: actions on such
+// apps go through AT-SPI first (see element_act::press_auto).
+fn x11_window_offsets(out: &mut [FrameInfo]) {
+    let need: Vec<usize> = (0..out.len())
+        .filter(|i| out[*i].obj.name_as_str().and_then(crate::tree::window_coords_known) == Some(true))
+        .collect();
+    if need.is_empty() {
+        return;
+    }
+    let Some(desk) = crate::x11_windows::snapshot() else {
+        return;
+    };
+    let inset: i32 = std::env::var("DESKTOP_OBSERVE_GTK4_INSET")
+        .ok()
+        .and_then(|v| v.parse().ok())
+        .unwrap_or(12);
+    for i in need {
+        let f = &out[i];
+        let mut best: Option<(&crate::x11_windows::XWin, f64)> = None;
+        for w in desk.windows.iter().filter(|w| w.pid == f.pid && f.pid != 0) {
+            let sc = if w.title == f.title { 2.0 } else { title_score(&f.title, &w.title) };
+            if best.map(|b| sc > b.1).unwrap_or(true) {
+                best = Some((w, sc));
+            }
+        }
+        if let Some((w, _)) = best {
+            let (l, _, t, _) = w.frame_extents;
+            let (ix, iy) = if l > 0 || t > 0 { (inset, inset) } else { (0, 0) };
+            out[i].offset = (w.x + l - ix, w.y + t - iy);
+        }
+    }
 }
 
 struct Cand {

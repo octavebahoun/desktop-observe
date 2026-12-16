@@ -129,14 +129,58 @@ pub(crate) fn prune_hidden() -> bool {
     crate::detect::is_x11()
 }
 
-// X11 apps report true screen coordinates; under Wayland apps only
-// know window-relative positions, so callers add the window offset.
-pub(crate) fn coord_type() -> CoordType {
+// X11 apps report true screen coordinates (except GTK4, below); under
+// Wayland apps only know window-relative positions, so callers add the
+// window offset.
+
+// GTK4 does not implement screen coordinates (it answers 0,0 with the
+// right size) even on X11: those apps are queried in window
+// coordinates and their frames carry the window's screen offset.
+// Keyed by the app's bus name; filled by target::frames().
+static WINDOW_COORD_APPS: std::sync::Mutex<Vec<(String, bool)>> = std::sync::Mutex::new(Vec::new());
+
+pub(crate) fn window_coords_known(bus: &str) -> Option<bool> {
+    WINDOW_COORD_APPS.lock().ok()?.iter().find(|(b, _)| b == bus).map(|(_, v)| *v)
+}
+
+// Probe (once per app) whether it needs window coordinates.
+pub(crate) async fn probe_window_coords(conn: &zbus::Connection, bus: &str) -> bool {
+    if !crate::detect::is_x11() {
+        return true;
+    }
+    if let Some(v) = window_coords_known(bus) {
+        return v;
+    }
+    let mut v = false;
+    if let Ok(b) = atspi::proxy::application::ApplicationProxy::builder(conn).destination(bus.to_string()) {
+        if let Ok(p) = b.cache_properties(zbus::proxy::CacheProperties::No).build().await {
+            let tk = p.toolkit_name().await.unwrap_or_default();
+            let ver = p.version().await.unwrap_or_default();
+            v = tk.eq_ignore_ascii_case("gtk") && ver.starts_with('4');
+        }
+    }
+    if let Ok(mut g) = WINDOW_COORD_APPS.lock() {
+        g.retain(|(b, _)| b != bus);
+        g.push((bus.to_string(), v));
+    }
+    v
+}
+
+fn coord_for(node: &ObjectRefOwned) -> CoordType {
     if crate::detect::is_x11() {
-        CoordType::Screen
+        match node.name_as_str().and_then(window_coords_known) {
+            Some(true) => CoordType::Window,
+            _ => CoordType::Screen,
+        }
     } else {
         CoordType::Window
     }
+}
+
+// True when this element's coordinates are window-relative guesses
+// (GTK4 on X11): pointer aim is approximate, prefer AT-SPI actions.
+pub(crate) fn approx_coords(node: &ObjectRefOwned) -> bool {
+    crate::detect::is_x11() && node.name_as_str().and_then(window_coords_known) == Some(true)
 }
 
 type BoxFut<T> = Pin<Box<dyn Future<Output = T> + Send>>;
@@ -401,7 +445,7 @@ pub(crate) async fn component_proxy<'a>(
 // that are not on screen: normalized to an empty rectangle.
 pub(crate) async fn extents(conn: &zbus::Connection, node_ref: &ObjectRefOwned) -> (i32, i32, i32, i32) {
     let r = match component_proxy(conn, node_ref).await {
-        Some(p) => p.get_extents(coord_type()).await.unwrap_or((0, 0, 0, 0)),
+        Some(p) => p.get_extents(coord_for(node_ref)).await.unwrap_or((0, 0, 0, 0)),
         None => (0, 0, 0, 0),
     };
     if r.0 <= -100_000 || r.1 <= -100_000 || r.2 <= 0 || r.3 <= 0 {

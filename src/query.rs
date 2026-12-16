@@ -32,6 +32,13 @@ pub async fn find(conn: &zbus::Connection, req: &Value) -> Value {
         if let Some(t) = crate::element_act::get_text(conn, &f.obj, &f.role, text_max).await {
             v["text"] = json!(t);
         }
+        if let Some((sel, caret)) = crate::element_act::selection(conn, &f.obj).await {
+            v["caret"] = json!(caret);
+            v["selection"] = json!(sel
+                .iter()
+                .map(|(a, b, s)| json!({"start": a, "end": b, "text": s}))
+                .collect::<Vec<_>>());
+        }
         if let Some(val) = crate::element_act::get_value(conn, &f.obj).await {
             v["value"] = json!(val);
         }

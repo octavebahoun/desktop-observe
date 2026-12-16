@@ -61,7 +61,7 @@ fn match_frame(w: &XWin, frames: &[FrameInfo], used: &[bool]) -> Option<usize> {
 }
 
 async fn extract(conn: &zbus::Connection, f: &FrameInfo, text_max: usize) -> (Vec<Element>, Vec<Option<atspi::ObjectRefOwned>>, bool) {
-    let (mut els, refs, tr) = crate::tree::extract_window_full(conn, &f.obj, (0, 0)).await;
+    let (mut els, refs, tr) = crate::tree::extract_window_full(conn, &f.obj, f.offset).await;
     if text_max > 0 {
         let mut futs: Vec<BoxFut<Option<String>>> = Vec::new();
         for (e, r) in els.iter().zip(refs.iter()) {
@@ -150,7 +150,7 @@ async fn collect(req: &Value) -> Value {
                             role: e.role.clone(),
                             app: app.clone(),
                             pid: w.pid,
-                            offset: (0, 0),
+                            offset: frames[*i].offset,
                         }),
                         None => usize::MAX,
                     };
@@ -191,7 +191,7 @@ async fn collect(req: &Value) -> Value {
                         role: e.role.clone(),
                         app: f.app.clone(),
                         pid: f.pid,
-                        offset: (0, 0),
+                        offset: f.offset,
                     }),
                     None => usize::MAX,
                 };

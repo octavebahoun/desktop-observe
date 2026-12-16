@@ -102,10 +102,11 @@ pub fn role_matches(candidate: &str, wanted: &str) -> bool {
         "push button" => c == "button",
         "menuitem" | "menu item" => c.ends_with("menu item"),
         "checkbox" => c == "check box",
-        "entry" | "textbox" | "text field" | "input" => {
-            c == "text" || c == "entry" || c == "password text"
+        "entry" | "textbox" | "text box" | "text field" | "input" => {
+            c == "text" || c == "entry" || c == "password text" || c == "text box"
         }
-        "text" => c == "entry" || c == "password text",
+        // GTK4 entries are "text box".
+        "text" => c == "entry" || c == "password text" || c == "text box",
         "tab" => c == "page tab",
         "item" => c.ends_with(" item") || c == "table cell" || c == "icon",
         "cell" => c == "table cell",
