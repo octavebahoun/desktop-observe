@@ -1,6 +1,7 @@
 use x11rb::connection::Connection;
 use x11rb::protocol::xproto::*;
 use x11rb::rust_connection::RustConnection;
+use x11rb::wrapper::ConnectionExt as _;
 
 // EWMH window list and window management for X11 sessions, native
 // via x11rb (no wmctrl/xdotool subprocess). Every call opens a short
@@ -218,7 +219,10 @@ fn send_client_message(conn: &RustConnection, root: u32, win: u32, msg: &str, da
             ev,
         )
         .is_ok();
-    let _ = conn.flush();
+    // Round trip before the connection is dropped: without it the
+    // server sometimes discarded the request of a client that had
+    // already hung up (flaky maximize/unmaximize on Xfwm4).
+    let _ = conn.sync();
     ok
 }
 

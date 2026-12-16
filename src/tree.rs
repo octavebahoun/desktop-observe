@@ -397,11 +397,17 @@ pub(crate) async fn component_proxy<'a>(
         .ok()
 }
 
+// Toolkits answer (INT_MIN, INT_MIN, …) or (-1,-1,-1,-1) for widgets
+// that are not on screen: normalized to an empty rectangle.
 pub(crate) async fn extents(conn: &zbus::Connection, node_ref: &ObjectRefOwned) -> (i32, i32, i32, i32) {
-    match component_proxy(conn, node_ref).await {
+    let r = match component_proxy(conn, node_ref).await {
         Some(p) => p.get_extents(coord_type()).await.unwrap_or((0, 0, 0, 0)),
         None => (0, 0, 0, 0),
+    };
+    if r.0 <= -100_000 || r.1 <= -100_000 || r.2 <= 0 || r.3 <= 0 {
+        return (0, 0, 0, 0);
     }
+    r
 }
 
 // Per-element screen rectangles. Under Wayland apps report extents

@@ -26,6 +26,13 @@ fn best_in(tree: &RawTree, step: &str) -> Option<Hit> {
             if sc > 0 {
                 if let Some(o) = &t.obj_ref {
                     let showing = !t.states.known || t.states.showing;
+                    // A hidden item must match by name, not loosely.
+                    if !showing && sc < 80 {
+                        for c in &t.children {
+                            walk(c, step, best);
+                        }
+                        return;
+                    }
                     let better = match best {
                         None => true,
                         Some((bs, bsh, ..)) => (showing, sc) > (*bsh, *bs),
@@ -139,7 +146,32 @@ pub async fn menu_path(conn: &zbus::Connection, req: &Value) -> Result<Value, St
             std::thread::sleep(Duration::from_millis(200));
         }
         let Some(f) = found else {
-            return Err(format!("menu step {:?} not found (after {:?})", step, &path[..i]));
+            // Tell the agent what the open menu offers, then close the
+            // menus this request opened so the app is left as found.
+            let mut avail: Vec<String> = Vec::new();
+            if let Some(p) = &prev {
+                let tree = crate::tree::fetch_full_tree(conn, &p.obj).await;
+                fn names(t: &RawTree, out: &mut Vec<String>) {
+                    if is_menu_role(&t.role) && t.states.showing && !t.name.trim().is_empty() {
+                        out.push(t.name.trim().to_string());
+                    }
+                    for c in &t.children {
+                        names(c, out);
+                    }
+                }
+                for c in &tree.children {
+                    names(c, &mut avail);
+                }
+            }
+            if i > 0 {
+                crate::input::press_key("Escape", i as i32);
+            }
+            return Err(format!(
+                "menu step {:?} not found (after {:?}); open menu offers: {:?}",
+                step,
+                &path[..i],
+                avail
+            ));
         };
         // An intermediate step already open (expanded) is not toggled.
         let strategy = if !last && f.states.expanded {

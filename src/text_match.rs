@@ -75,7 +75,11 @@ pub fn name_score(candidate: &str, wanted: &str, fuzzy: bool) -> u32 {
     if nc.contains(&nw) {
         return 50;
     }
-    if title_score(&nc, &nw) >= 0.5 {
+    // Every wanted word present, any order ("tab new" ~ "New Tab").
+    // A candidate holding only part of the words ("New" for "New Tab")
+    // does not match: that is how wrong menu items get pressed.
+    let ctoks: HashSet<&str> = nc.split_whitespace().collect();
+    if nw.split_whitespace().all(|t| ctoks.contains(t)) {
         return 30;
     }
     0
@@ -123,5 +127,7 @@ mod tests {
         assert!(role_matches("push button", "button"));
         assert!(role_matches("check menu item", "menu item"));
         assert!(!role_matches("label", "button"));
+        assert_eq!(name_score("New", "New Tab", true), 0);
+        assert_eq!(name_score("Open Tab", "tab open", true), 30);
     }
 }
