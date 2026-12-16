@@ -79,10 +79,35 @@ async fn point(req: &Value) -> Result<((i32, i32), Option<Found>), String> {
     }
     let (c, f) = resolve(req).await?;
     if !f.has_area() {
-        // Off-screen in a scrolled view: ask the toolkit to scroll it in.
-        ea::scroll_into_view(&c, &f).await;
-        std::thread::sleep(Duration::from_millis(150));
-        let (x, y, w, h) = crate::tree::extents(&c, &f.obj).await;
+        // Off-screen in a scrolled view: ask the toolkit to scroll it
+        // in (Component.ScrollTo); GTK3 tree cells ignore that but
+        // scroll to the cursor when they take the focus.
+        let mut ext = (0, 0, 0, 0);
+        for attempt in 0..2 {
+            let done = if attempt == 0 {
+                ea::scroll_into_view(&c, &f).await
+            } else {
+                ea::grab_focus(&c, &f).await
+            };
+            if !done {
+                continue;
+            }
+            // Wait for the (animated) scroll to settle: same rectangle
+            // twice in a row, at most ~1.2 s.
+            let mut prev = (i32::MIN, 0, 0, 0);
+            for _ in 0..15 {
+                std::thread::sleep(Duration::from_millis(80));
+                ext = crate::tree::extents(&c, &f.obj).await;
+                if ext == prev && ext.2 > 0 {
+                    break;
+                }
+                prev = ext;
+            }
+            if ext.2 > 0 && ext.3 > 0 {
+                break;
+            }
+        }
+        let (x, y, w, h) = ext;
         if w <= 0 || h <= 0 {
             return Err(format!("element {:?} ({}) has no on-screen rectangle", f.name, f.role));
         }

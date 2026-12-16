@@ -476,11 +476,17 @@ pub async fn extract_window_full(
         }
     };
     // Cells of zero-width columns (tree expanders) cannot be clicked
-    // and duplicate the visible cell: drop them.
+    // and duplicate the visible cell: drop them. On X11, list/table
+    // items scrolled out of view (no on-screen rectangle) are dropped
+    // too: find still reaches them, scroll brings them in.
     let (mut els, mut refs, tr) = result;
+    let x11 = crate::detect::is_x11();
     let mut i = 0;
     while i < els.len() {
-        if els[i].role == "table cell" && els[i].width == 0 && els[i].height > 0 {
+        let item_role = matches!(els[i].role.as_str(), "table cell" | "list item" | "tree item" | "icon" | "table row");
+        let zero_w = els[i].role == "table cell" && els[i].width == 0 && els[i].height > 0;
+        let offscreen = x11 && item_role && els[i].width == 0 && els[i].height == 0;
+        if zero_w || offscreen {
             els.remove(i);
             if i < refs.len() {
                 refs.remove(i);
