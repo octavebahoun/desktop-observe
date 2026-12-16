@@ -30,7 +30,7 @@ Réponse (abrégée) :
 
     {"type":"observation","source":"x11","screen":{"width":1920,"height":1200},
      "workspace":0,"focused_window":{"id":31457283,"title":"galculator","app":"galculator","pid":1520,"class":"Galculator"},
-     "apps":[{"name":"galculator","pid":1520,"windows":[
+     "apps":[{"app":"galculator","pid":1520,"windows":[
         {"id":31457283,"title":"galculator","focused":true,"x":794,"y":415,"width":331,"height":352,
          "minimized":false,"maximized":false,"workspace":0,"type":"normal","accessible":true,
          "elements":[{"ref":4,"name":"5","role":"push button","x":850,"y":610,"width":48,"height":33,
