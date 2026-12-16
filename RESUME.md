@@ -161,3 +161,13 @@ glisser le PDF de `Téléchargements/test` vers `dossier recevant`.
 - Parler au serveur : TCP `127.0.0.1:8765`, une ligne JSON par requête,
   réponse sur une ligne.
 - Journal de profil : `/tmp/desktop-observe.log` (phases, `[tree]`, `[activate]`).
+
+## Nuit du 16 décembre : outil X11 complet (branche `feat/outil-x11`)
+
+- Observe X11 complet (fenêtres EWMH, focus, arbre AT-SPI avec coordonnées écran,
+  popups, texte), et toutes les actions vérifiées sur ce bureau : clics, double/triple,
+  droit, milieu, appui long, glisser réel, molette, saisie unicode native (XTEST),
+  touches, focus/activate, menus, set_text, sélection de texte, listes hors champ,
+  combos, curseurs, onglets, ouverture d'apps, gestion des fenêtres, GTK4.
+- Protocole complet, exemples JSON, résultats et limites : voir `PROTOCOLE.md`.
+- Avertissement `private_interfaces` corrigé ; le marqueur ne saute plus en (0,0).
