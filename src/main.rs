@@ -19,6 +19,7 @@ mod target;
 mod text_match;
 mod tree;
 mod window_act;
+mod window_wayland;
 mod x11_type;
 mod x11_windows;
 

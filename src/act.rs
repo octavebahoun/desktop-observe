@@ -413,7 +413,7 @@ async fn act_async(req: &Value) -> String {
             }
         }
         "open_app" => open_app(req).await,
-        "window" => match crate::window_act::window_act(req) {
+        "window" => match crate::window_act::window_act(req).await {
             Ok(v) => ok(action, v),
             Err(e) => err(action, e),
         },
