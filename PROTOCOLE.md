@@ -1,9 +1,9 @@
 # desktop-observe — protocole (branche feat/outil-x11)
 
-Serveur local : TCP \`127.0.0.1:8765\` (\`DESKTOP_OBSERVE_ADDR\` pour changer).
+Serveur local : TCP `127.0.0.1:8765` (`DESKTOP_OBSERVE_ADDR` pour changer).
 Une requête JSON **sur une seule ligne** → une réponse JSON sur une ligne.
 Plusieurs requêtes possibles sur la même connexion. Les retours à la ligne
-dans un texte s'écrivent \`\n\` (échappés), jamais en brut.
+dans un texte s'écrivent `\n` (échappés), jamais en brut.
 
     echo '{"type":"ping"}' | nc -q1 127.0.0.1 8765
 
@@ -11,13 +11,13 @@ dans un texte s'écrivent \`\n\` (échappés), jamais en brut.
 
 | type | rôle |
 |---|---|
-| \`ping\` | test de vie → \`{"type":"pong"}\` |
-| \`detect\` | session (x11/wayland), gestionnaire de fenêtres, écran, backend d'entrée, bus AT-SPI |
-| \`observe\` | état du bureau en texte (route X11 ou Wayland selon la session) |
-| \`observe_x11\` / \`observe_wayland\` | forcer une route |
-| \`find\` | chercher des éléments (avec actions, texte, valeur, sélection) |
-| \`wait\` | attendre une fenêtre / un focus / un élément / un texte, ou sa disparition |
-| \`act\` | agir (souris, clavier, AT-SPI, menus, apps, fenêtres) |
+| `ping` | test de vie → `{"type":"pong"}` |
+| `detect` | session (x11/wayland), gestionnaire de fenêtres, écran, backend d'entrée, bus AT-SPI |
+| `observe` | état du bureau en texte (route X11 ou Wayland selon la session) |
+| `observe_x11` / `observe_wayland` | forcer une route |
+| `find` | chercher des éléments (avec actions, texte, valeur, sélection) |
+| `wait` | attendre une fenêtre / un focus / un élément / un texte, ou sa disparition |
+| `act` | agir (souris, clavier, AT-SPI, menus, apps, fenêtres) |
 
 ## observe (X11)
 
@@ -38,15 +38,15 @@ Réponse (abrégée) :
      "agent_cursor":{"x":874,"y":626},"unresponsive_apps":[],"elapsed_ms":60}
 
 - Fenêtres : liste EWMH, de la plus haute à la plus basse, groupées par app.
-- Éléments : seulement la fenêtre en focus (sauf \`window_id\`/\`all_trees\`),
+- Éléments : seulement la fenêtre en focus (sauf `window_id`/`all_trees`),
   arbre élagué (rôles interactifs + textes nommés), coordonnées **écran**.
 - Les sous-arbres invisibles et les lignes de liste défilées hors champ sont omis.
-- Menus/listes déroulantes ouverts de l'app en focus : fenêtre avec \`"popup":true\`.
-- \`ref\` : numéro à réutiliser dans \`target\` jusqu'au prochain observe/find.
-- \`text\` : contenu des zones texte / terminaux (fin du terminal), coupé à \`text_max\`.
+- Menus/listes déroulantes ouverts de l'app en focus : fenêtre avec `"popup":true`.
+- `ref` : numéro à réutiliser dans `target` jusqu'au prochain observe/find.
+- `text` : contenu des zones texte / terminaux (fin du terminal), coupé à `text_max`.
 - Chrome est exclu des arbres (il a son extension DOM), mais sa fenêtre reste listée.
 
-## Cible (\`target\`)
+## Cible (`target`)
 
 Partout où un élément est attendu :
 
@@ -55,16 +55,16 @@ Partout où un élément est attendu :
     "target": {"contains": "rapport", "role": "table cell", "nth": 0}
     "target": {"name": "Rouge", "exact": true, "window": "Banc", "showing": true}
 
-- \`name\` : correspondance floue (exacte > casse > accents/ponctuation > préfixe > contient > tous les mots).
-- \`contains\` : sous-chaîne ; \`role\` avec alias (\`button\`≈\`push button\`, \`text\`≈\`entry\`/\`text box\`, \`item\`, \`cell\`, \`tab\`…).
-- \`app\`, \`window\` (titre), \`nth\`, \`exact\`, \`showing\`, \`focused_only\`.
+- `name` : correspondance floue (exacte > casse > accents/ponctuation > préfixe > contient > tous les mots).
+- `contains` : sous-chaîne ; `role` avec alias (`button`≈`push button`, `text`≈`entry`/`text box`, `item`, `cell`, `tab`…).
+- `app`, `window` (titre), `nth`, `exact`, `showing`, `focused_only`.
 - Recherche : app en focus d'abord, puis les autres, puis les popups cachés.
-- Un \`ref\` périmé est re-résolu par rôle + nom + app.
-- Ancre de visée : \`"anchor":"center|left|right|top|bottom"\`, \`"dx"\`, \`"dy"\`.
+- Un `ref` périmé est re-résolu par rôle + nom + app.
+- Ancre de visée : `"anchor":"center|left|right|top|bottom"`, `"dx"`, `"dy"`.
 
-## Actions (\`{"type":"act","action":…}\`)
+## Actions (`{"type":"act","action":…}`)
 
-Souris (coordonnées \`x,y\` ou \`target\`) :
+Souris (coordonnées `x,y` ou `target`) :
 
     {"type":"act","action":"move","x":500,"y":300}
     {"type":"act","action":"click","target":{"name":"Incrémenter"}}
@@ -99,8 +99,8 @@ Accessibilité (sans souris) :
     {"type":"act","action":"set_value","target":{"role":"slider"},"value":75}
     {"type":"act","action":"scroll_to","target":{"name":"Élément 150"}}
 
-- \`activate\`/\`press\` : \`strategy\` = \`auto\` (défaut), \`atspi\` ou \`pointer\`.
-  En \`auto\`, un élément visible et non recouvert reçoit un vrai clic (voir limites),
+- `activate`/`press` : `strategy` = `auto` (défaut), `atspi` ou `pointer`.
+  En `auto`, un élément visible et non recouvert reçoit un vrai clic (voir limites),
   sinon l'action AT-SPI. Pour GTK4 sous X11 : AT-SPI d'abord.
 - Un élément hors champ (liste défilée) est ramené à l'écran avant un clic
   (ScrollTo, sinon prise de focus, puis attente de la fin du défilement animé).
@@ -116,14 +116,14 @@ Menus, apps, fenêtres :
     {"type":"act","action":"window","op":"workspace","workspace":1,"window":{"title":"Compteur"}}
     {"type":"act","action":"window","op":"switch_workspace","workspace":0}
 
-- \`menu\` : chaque niveau est cherché dans le sous-menu précédent ; en cas
+- `menu` : chaque niveau est cherché dans le sous-menu précédent ; en cas
   d'échec, Échap referme les niveaux ouverts et la réponse liste les entrées disponibles.
-- \`window.op\` : activate/focus/raise, close, minimize, maximize, unmaximize/restore,
+- `window.op` : activate/focus/raise, close, minimize, maximize, unmaximize/restore,
   fullscreen, unfullscreen, above, unabove, move/resize/move_resize, workspace, switch_workspace.
-  Fenêtre par \`id\`, \`title\`, \`class\` ou \`pid\` (défaut : la fenêtre active).
+  Fenêtre par `id`, `title`, `class` ou `pid` (défaut : la fenêtre active).
 
-Chaque réponse \`act_result\` contient \`ok\`, l'élément visé, la stratégie
-utilisée et \`agent_cursor\`.
+Chaque réponse `act_result` contient `ok`, l'élément visé, la stratégie
+utilisée et `agent_cursor`.
 
 ## find et wait
 
@@ -140,17 +140,17 @@ utilisée et \`agent_cursor\`.
 
 ## Variables d'environnement
 
-- \`DESKTOP_OBSERVE_ADDR\` : adresse d'écoute.
-- \`DESKTOP_OBSERVE_SESSION\` : forcer \`x11\` ou \`wayland\`.
-- \`DESKTOP_OBSERVE_INPUT\` : forcer \`xdotool\` ou \`ydotool\`.
-- \`DESKTOP_OBSERVE_CALL_TIMEOUT_MS\` : délai max d'un appel AT-SPI (1500).
-- \`DESKTOP_OBSERVE_MARKER=0\` : sans marqueur visuel.
-- \`DESKTOP_OBSERVE_GTK4_INSET\` : bordure GTK4 (12 px).
-- \`DESKTOP_OBSERVE_PROFILE=1\` : temps par requête dans les logs.
+- `DESKTOP_OBSERVE_ADDR` : adresse d'écoute.
+- `DESKTOP_OBSERVE_SESSION` : forcer `x11` ou `wayland`.
+- `DESKTOP_OBSERVE_INPUT` : forcer `xdotool` ou `ydotool`.
+- `DESKTOP_OBSERVE_CALL_TIMEOUT_MS` : délai max d'un appel AT-SPI (1500).
+- `DESKTOP_OBSERVE_MARKER=0` : sans marqueur visuel.
+- `DESKTOP_OBSERVE_GTK4_INSET` : bordure GTK4 (12 px).
+- `DESKTOP_OBSERVE_PROFILE=1` : temps par requête dans les logs.
 
 ## Résultats des tests X11 (16 décembre 2026, Xvfb + xfwm4, Debian 13)
 
-Captures dans \`/workspace/orelia-dev/desktop-observe-tests/\`.
+Captures dans `/workspace/orelia-dev/desktop-observe-tests/`.
 
 | scénario | résultat | capture |
 |---|---|---|
@@ -169,16 +169,16 @@ Captures dans \`/workspace/orelia-dev/desktop-observe-tests/\`.
 ## Limites connues
 
 - **Wayland : compile, mais non testé** dans cette séance (pas de session GNOME Wayland ici).
-  Les anciennes fonctions Wayland \`activate_by_name\`/\`focus_by_name\` sont remplacées
-  par la résolution générique de \`target.rs\`. La correction du nom AT-SPI (cache :
-  \`short_name\` = nom, \`name\` = description) touche aussi Wayland.
+  Les anciennes fonctions Wayland `activate_by_name`/`focus_by_name` sont remplacées
+  par la résolution générique de `target.rs`. La correction du nom AT-SPI (cache :
+  `short_name` = nom, `name` = description) touche aussi Wayland.
 - GTK3 : l'action AT-SPI d'un élément qui ouvre une boîte modale (« Enregistrer sous »)
-  gèle l'accessibilité de l'app jusqu'à sa fermeture. D'où la stratégie \`auto\`
+  gèle l'accessibilité de l'app jusqu'à sa fermeture. D'où la stratégie `auto`
   (vrai clic), le délai max par appel et la mise à l'écart 20 s des apps gelées
-  (\`unresponsive_apps\`).
+  (`unresponsive_apps`).
 - GTK4 sous X11 : pas de coordonnées écran côté GTK ; position calculée depuis la
-  fenêtre (\`_GTK_FRAME_EXTENTS\` + 12 px). Les boutons de la barre de titre GTK4
+  fenêtre (`_GTK_FRAME_EXTENTS` + 12 px). Les boutons de la barre de titre GTK4
   sont décalés de quelques px par GTK : on passe par AT-SPI pour eux.
-- Les opérations \`window\` sont X11 seulement (EWMH).
+- Les opérations `window` sont X11 seulement (EWMH).
 - Ordre des éléments = ordre des enfants GTK (une grille peut apparaître à l'envers).
-- \`ref\` = 18446744073709551615 (usize::MAX) si l'élément n'a pas de référence (rare).
+- `ref` = 18446744073709551615 (usize::MAX) si l'élément n'a pas de référence (rare).
