@@ -1,6 +1,7 @@
 use crate::agent_state;
-use std::sync::OnceLock;
-use std::time::Duration;
+use std::sync::atomic::{AtomicU32, Ordering};
+use std::sync::{Mutex, OnceLock};
+use std::time::{Duration, Instant};
 use x11rb::connection::Connection;
 use x11rb::protocol::xfixes::ConnectionExt as _;
 use x11rb::protocol::xproto::*;
@@ -11,8 +12,34 @@ use x11rb::wrapper::ConnectionExt as _;
 // the real Wayland pointer; it only makes the agent position visible.
 // Started lazily on the first act, lives in this process.
 static STARTED: OnceLock<()> = OnceLock::new();
+static WIN: AtomicU32 = AtomicU32::new(0);
+static HIDDEN_AT: Mutex<Option<Instant>> = Mutex::new(None);
 
+// Unmap the marker before any injected pointer event. Even with an
+// empty input shape, mapping/raising it under the pointer produced
+// Leave events on the widget below on Xvfb/Xfwm4: a GTK button that
+// saw the pointer leave ignores the next click on the same spot
+// (galculator "5","5" typed a single 5). The marker thread maps it
+// again shortly after.
+pub fn hide_for_input() {
+    let win = WIN.load(Ordering::Relaxed);
+    if win == 0 {
+        return;
+    }
+    if let Ok((conn, _)) = x11rb::connect(None) {
+        let _ = conn.unmap_window(win);
+        let _ = conn.sync();
+    }
+    if let Ok(mut g) = HIDDEN_AT.lock() {
+        *g = Some(Instant::now());
+    }
+}
+
+// DESKTOP_OBSERVE_MARKER=0 disables the marker window.
 pub fn ensure_started() {
+    if std::env::var("DESKTOP_OBSERVE_MARKER").map(|v| v == "0").unwrap_or(false) {
+        return;
+    }
     if STARTED.get().is_none() {
         let _ = STARTED.set(());
         std::thread::spawn(run);
@@ -101,6 +128,7 @@ fn run() {
     let _ = conn.map_window(win);
     let _ = conn.flush();
 
+    WIN.store(win, Ordering::Relaxed);
     let mut last: Option<(i32, i32)> = None;
     loop {
         std::thread::sleep(Duration::from_millis(80));
@@ -108,7 +136,19 @@ fn run() {
         let (Some(x), Some(y)) = (s.x, s.y) else {
             continue;
         };
-        if last == Some((x, y)) {
+        // Re-show after a hide_for_input, once the gesture is over.
+        let reshow = match HIDDEN_AT.lock() {
+            Ok(mut g) => match *g {
+                Some(t) if t.elapsed() > Duration::from_millis(400) => {
+                    *g = None;
+                    true
+                }
+                Some(_) => continue,
+                None => false,
+            },
+            Err(_) => false,
+        };
+        if last == Some((x, y)) && !reshow {
             continue;
         }
         last = Some((x, y));

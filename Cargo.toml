@@ -4,7 +4,9 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+async-io = "2"
 atspi = "0.30.0"
 futures-lite = "2.7.0"
-x11rb = { version = "0.14.0", features = ["xfixes"] }
+serde_json = "1"
+x11rb = { version = "0.14.0", features = ["xfixes", "xtest"] }
 zbus = "5"
