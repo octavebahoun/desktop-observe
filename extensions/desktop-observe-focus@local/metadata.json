@@ -1,0 +1,7 @@
+{
+  "name": "Desktop Observe Focus",
+  "uuid": "desktop-observe-focus@local",
+  "description": "Expose the focused window to the local desktop-observe agent over D-Bus.",
+  "shell-version": ["50"],
+  "url": "https://localhost.invalid/desktop-observe-focus"
+}

@@ -1,0 +1,10 @@
+[package]
+name = "desktop-observe"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+atspi = "0.30.0"
+futures-lite = "2.7.0"
+x11rb = { version = "0.14.0", features = ["xfixes"] }
+zbus = "5"
