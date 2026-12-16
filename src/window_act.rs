@@ -1,7 +1,7 @@
 use crate::x11_windows::{WinOp, XWin};
 use serde_json::{json, Value};
 
-// Window management requests (X11 / EWMH):
+// Window management requests (X11 / EWMH; Wayland: window_wayland.rs):
 //   {"type":"act","action":"window","op":"activate","window":{"title":"Mousepad"}}
 // op: activate | close | minimize | maximize | unmaximize | fullscreen
 //     | unfullscreen | above | unabove | move | resize | move_resize
@@ -40,9 +40,9 @@ pub fn select_window(req: &Value) -> Option<XWin> {
     })
 }
 
-pub fn window_act(req: &Value) -> Result<Value, String> {
+pub async fn window_act(req: &Value) -> Result<Value, String> {
     if !crate::detect::is_x11() {
-        return Err("window management is X11-only for now (Wayland: needs the GNOME extension)".into());
+        return crate::window_wayland::window_act(req).await;
     }
     let op = req.get("op").and_then(|v| v.as_str()).unwrap_or("activate");
     let geti = |k: &str| req.get(k).and_then(|v| v.as_i64()).map(|v| v as i32);

@@ -130,7 +130,6 @@ async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
 
     // Mutter (via the GNOME Shell extension) is authoritative for the
     // focused window; the AT-SPI frame state is only a fallback.
-    let focused_pid = crate::focus_gnome::focused_pid().await;
     let mutter_windows = crate::focus_gnome::windows().await;
     let mut used = vec![false; mutter_windows.len()];
     let mut entries_by_app: Vec<Vec<WinEntry>> =
@@ -150,13 +149,10 @@ async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
                         used[mi] = true;
                         w.clone()
                     });
-                let eff_focused = if !mutter_windows.is_empty() || focused_pid.is_some() {
-                    match (&meta, focused_pid) {
-                        (Some(m), Some(fp)) => m.pid == fp,
-                        _ => false,
-                    }
-                } else {
+                let eff_focused = if mutter_windows.is_empty() {
                     *focused
+                } else {
+                    meta.as_ref().is_some_and(|m| m.focused)
                 };
                 entries_by_app[*idx].push(WinEntry {
                     title: t.to_string(),
@@ -225,6 +221,11 @@ async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
             }
         }
     }
+    // Windows without accessibility (or filtered, like Chrome) have no
+    // elements but can still be activated: list them too.
+    for (m, _) in mutter_windows.into_iter().zip(used).filter(|(_, used)| !used) {
+        out.push((m.app.clone(), vec![(m.title.clone(), m.focused, Some(m), Vec::new(), false)]));
+    }
     out
 }
 
@@ -248,8 +249,8 @@ pub fn observe_wayland() -> String {
                     let elems_json = elems.join(",");
                     match meta {
                         Some(m) => format!(
-                            "{{\"title\":\"{}\",\"focused\":{},\"x\":{},\"y\":{},\"width\":{},\"height\":{},\"minimized\":{},\"workspace\":{},\"monitor\":{},\"elements\":[{}],\"truncated\":{}}}",
-                            esc(t), f, m.x, m.y, m.width, m.height, m.minimized, m.workspace, m.monitor, elems_json, tr
+                            "{{\"id\":{},\"title\":\"{}\",\"focused\":{},\"x\":{},\"y\":{},\"width\":{},\"height\":{},\"minimized\":{},\"workspace\":{},\"monitor\":{},\"elements\":[{}],\"truncated\":{}}}",
+                            m.id, esc(t), f, m.x, m.y, m.width, m.height, m.minimized, m.workspace, m.monitor, elems_json, tr
                         ),
                         None => format!(
                             "{{\"title\":\"{}\",\"focused\":{},\"elements\":[{}],\"truncated\":{}}}",

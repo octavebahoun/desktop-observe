@@ -64,7 +64,7 @@ async fn window_present(title: Option<&str>, class: Option<&str>) -> Option<Valu
     }
     let wins = crate::focus_gnome::windows().await;
     let w = wins.iter().find(|w| title.map(|t| crate::text_match::contains_ci(&w.title, t)).unwrap_or(true))?;
-    Some(json!({"title": w.title, "pid": w.pid}))
+    Some(crate::window_wayland::win_json(w))
 }
 
 async fn focus_title() -> Option<String> {
