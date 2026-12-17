@@ -71,7 +71,8 @@ sans captures d'écran ni traitement d'image : Playwright, mais pour le bureau.
   des touches (requis pour la touche Super).
 - `src/agent_state.rs` : curseur propre de l'agent + dernière action,
   injectés dans chaque `observe`.
-- `src/marker.rs` : fenêtre X11 `35×35` qui suit la position de l'agent.
+- `src/marker.rs` + `src/marker/` : petit curseur animé qui suit la position
+  de l'agent (fenêtre X11 transparente, voir `PROTOCOLE.md`).
 - `src/detect.rs`, `src/filter.rs`, `src/join_all.rs`, `src/json.rs` :
   détection de session, filtrage des apps système, `join_all` maison
   (futures-lite n'en a pas), échappement JSON.

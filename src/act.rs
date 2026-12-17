@@ -22,7 +22,6 @@ fn gets<'a>(v: &'a Value, k: &str) -> Option<&'a str> {
 
 fn ok(action: &str, extra: Value) -> String {
     crate::tree::invalidate_memo();
-    crate::marker::ensure_started();
     let mut v = json!({"ok": true, "type": "act_result", "action": action});
     if let (Some(o), Value::Object(e)) = (v.as_object_mut(), extra) {
         for (k, val) in e {
@@ -134,9 +133,8 @@ async fn act_async(req: &Value) -> String {
     match action {
         "move" => match point(req).await {
             Ok(((x, y), f)) => {
-                input::move_pointer(x, y);
                 agent_state::record_move(x, y);
-                crate::marker::ensure_started();
+                input::move_pointer(x, y);
                 agent_state::inject(json!({"ok": true, "type": "act_result", "action": action, "element": el(&f)}).to_string())
             }
             Err(e) => err(action, e),
@@ -157,6 +155,7 @@ async fn act_async(req: &Value) -> String {
                 _ => geti(req, "count").unwrap_or(1),
             };
             let mods = modifiers(req);
+            agent_state::record_click(x, y);
             for m in &mods {
                 input::key_down(m);
             }
@@ -164,7 +163,6 @@ async fn act_async(req: &Value) -> String {
             for m in mods.iter().rev() {
                 input::key_up(m);
             }
-            agent_state::record_click(x, y);
             ok(action, json!({"strategy": "pointer", "x": x, "y": y, "button": button, "count": count, "element": el(&f)}))
         }
         "long_press" => {
@@ -173,8 +171,8 @@ async fn act_async(req: &Value) -> String {
                 Err(e) => return err(action, e),
             };
             let ms = geti(req, "ms").unwrap_or(800).max(0) as u64;
-            input::long_press_at(x, y, geti(req, "button").unwrap_or(1), ms);
             agent_state::record_action(x, y, "long_press");
+            input::long_press_at(x, y, geti(req, "button").unwrap_or(1), ms);
             ok(action, json!({"x": x, "y": y, "ms": ms, "element": el(&f)}))
         }
         "drag" => {

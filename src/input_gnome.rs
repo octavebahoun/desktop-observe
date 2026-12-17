@@ -53,7 +53,9 @@ pub fn drag(from: (i32, i32), to: (i32, i32), b: i32, steps: i32, hold_ms: u64) 
     }
     sleep(Duration::from_millis(hold_ms));
     for i in 1..=steps {
-        move_pointer(from.0 + (to.0 - from.0) * i / steps, from.1 + (to.1 - from.1) * i / steps);
+        let (x, y) = (from.0 + (to.0 - from.0) * i / steps, from.1 + (to.1 - from.1) * i / steps);
+        crate::marker::show(x, y, "drag");
+        move_pointer(x, y);
     }
     // Let the drop target notice the hover.
     sleep(Duration::from_millis(250));

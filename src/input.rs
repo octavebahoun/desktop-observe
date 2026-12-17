@@ -117,7 +117,6 @@ pub fn click_at(x: i32, y: i32, button: i32, count: i32) {
 }
 
 fn click_now(x: i32, y: i32, button: i32, count: i32) {
-    crate::marker::hide_for_input();
     if use_gnome() {
         gnome::click(x, y, button, count);
         return;
@@ -147,7 +146,6 @@ fn click_now(x: i32, y: i32, button: i32, count: i32) {
 }
 
 pub fn long_press_at(x: i32, y: i32, button: i32, ms: u64) {
-    crate::marker::hide_for_input();
     if use_gnome() {
         gnome::long_press(x, y, button, ms);
         return;
@@ -173,7 +171,6 @@ pub fn long_press_at(x: i32, y: i32, button: i32, ms: u64) {
 // their drag threshold), hover on the drop target, release.
 // modifiers: keys held during the drag ("ctrl" copies in file managers).
 pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold_ms: u64, modifiers: &[String]) {
-    crate::marker::hide_for_input();
     let steps = if steps > 0 {
         steps.clamp(2, 200)
     } else {
@@ -200,6 +197,7 @@ pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold
         for i in 1..=steps {
             let x = x1 + (x2 - x1) * i / steps;
             let y = y1 + (y2 - y1) * i / steps;
+            crate::marker::show(x, y, "drag");
             move_pointer(x, y);
             sleep(Duration::from_millis(25));
         }
@@ -218,6 +216,7 @@ pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold
     for i in 1..=steps {
         let x = x1 + (x2 - x1) * i / steps;
         let y = y1 + (y2 - y1) * i / steps;
+        crate::marker::show(x, y, "drag");
         run_xdotool(&["mousemove", &x.to_string(), &y.to_string()]);
         sleep(Duration::from_millis(20));
     }
@@ -234,7 +233,6 @@ pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold
 
 // direction: up/down/left/right; amount = wheel notches.
 pub fn scroll_at(x: Option<(i32, i32)>, direction: &str, amount: i32) -> bool {
-    crate::marker::hide_for_input();
     let amount = amount.clamp(1, 50);
     if use_gnome() {
         return gnome::scroll(x, direction, amount);
