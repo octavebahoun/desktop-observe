@@ -145,9 +145,24 @@ utilisée et `agent_cursor`.
 - `DESKTOP_OBSERVE_SESSION` : forcer `x11` ou `wayland`.
 - `DESKTOP_OBSERVE_INPUT` : forcer `xdotool`, `gnome` ou `ydotool`.
 - `DESKTOP_OBSERVE_CALL_TIMEOUT_MS` : délai max d'un appel AT-SPI (1500).
-- `DESKTOP_OBSERVE_MARKER=0` : sans marqueur visuel.
+- `DESKTOP_OBSERVE_MARKER=0` : sans marqueur visuel (voir plus bas).
 - `DESKTOP_OBSERVE_GTK4_INSET` : bordure GTK4 (12 px).
 - `DESKTOP_OBSERVE_PROFILE=1` : temps par requête dans les logs.
+
+## Marqueur visuel
+
+Petit curseur rose qui montre où l'agent agit. Il ne bouge pas la vraie souris
+et laisse passer tous les clics.
+
+| effet | l'agent… |
+|---|---|
+| glisse en semant des étoiles | va vers un élément |
+| cœurs et anneau | clique ou active |
+| bulle « … » | tape du texte ou une touche |
+| yeux fermés, « zz » | n'a rien fait depuis 8 s (disparaît après 60 s) |
+
+Code : `src/marker.rs` (fenêtre X11), `src/marker/scene.rs` (animation),
+`src/marker/art.rs` (dessin). Immobile, il ne consomme rien.
 
 ## Résultats des tests X11 (16 décembre 2026, Xvfb + xfwm4, Debian 13)
 

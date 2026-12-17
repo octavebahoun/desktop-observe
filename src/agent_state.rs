@@ -36,19 +36,13 @@ fn now_secs() -> u64 {
 }
 
 fn record(x: i32, y: i32, action: &str) {
+    crate::marker::show(x, y, action);
     if let Ok(mut s) = STATE.lock() {
         s.x = Some(x);
         s.y = Some(y);
         s.last_action = action.to_string();
         s.updated_at = now_secs();
     }
-}
-
-pub fn snapshot() -> AgentState {
-    STATE
-        .lock()
-        .map(|g| g.clone())
-        .unwrap_or_else(|_| AgentState::new())
 }
 
 pub fn record_move(x: i32, y: i32) {
@@ -69,6 +63,9 @@ fn record_no_point(action: &str) {
     if let Ok(mut s) = STATE.lock() {
         s.last_action = action.to_string();
         s.updated_at = now_secs();
+        if let (Some(x), Some(y)) = (s.x, s.y) {
+            crate::marker::show(x, y, action);
+        }
     }
 }
 
