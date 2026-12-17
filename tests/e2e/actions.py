@@ -256,7 +256,7 @@ def _(app):
 def _(app):
     windows = [w for a in call("observe")["apps"] for w in a["windows"] if w["title"] == app.title]
     names = {e["name"] for e in windows[0]["elements"]}
-    assert windows[0]["focused"] and {"Add one", "Pad", "Row 001", "Volume"} <= names
+    assert windows[0]["focused"] and {"Add one", "Pad", "Row 150", "Volume"} <= names
 
 
 @check("find")
@@ -287,6 +287,8 @@ def _(_app):
 def _(_app):
     calculator = {"window": "Calculator", "exact": True}
     act("window", op="activate", window={"title": "Calculator"})
+    ready = {"for": "element", "target": calculator | {"name": "=", "role": "button"}}
+    assert call("wait", **ready, timeout_ms=15000)["ok"], "its buttons are not readable"
     for name in "12×3=":
         act("click", target=calculator | {"name": name, "role": "button"})
     shown = {"for": "text", "target": calculator | {"role": "text"}, "contains": "36"}

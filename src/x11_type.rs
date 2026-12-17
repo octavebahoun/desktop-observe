@@ -45,7 +45,7 @@ impl Map {
         Some(Map { min, per: r.keysyms_per_keycode as usize, syms: r.keysyms })
     }
     fn count(&self) -> usize {
-        if self.per == 0 { 0 } else { self.syms.len() / self.per }
+        self.syms.len().checked_div(self.per).unwrap_or(0)
     }
     fn level(&self, i: usize, l: usize) -> u32 {
         if l < self.per { self.syms[i * self.per + l] } else { 0 }
@@ -76,7 +76,7 @@ impl Map {
         let mut v = Vec::new();
         for i in (0..self.count()).rev() {
             let kc = self.min as usize + i;
-            if kc > 255 || kc < 8 {
+            if !(8..=255).contains(&kc) {
                 continue;
             }
             if (0..self.per).all(|l| self.level(i, l) == 0) {

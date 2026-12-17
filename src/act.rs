@@ -211,10 +211,8 @@ async fn act_async(req: &Value) -> String {
                 (Err(e), _) | (_, Err(e)) => return err(action, e),
             };
             input::drag_at(
-                x1,
-                y1,
-                x2,
-                y2,
+                (x1, y1),
+                (x2, y2),
                 geti(req, "button").unwrap_or(1),
                 geti(req, "steps").unwrap_or(0),
                 geti(req, "hold_ms").unwrap_or(150).max(0) as u64,

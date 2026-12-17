@@ -69,6 +69,7 @@ fn btn_code(button: i32) -> i32 {
     }
 }
 
+// xdotool: never --sync, it waits 15 s when the pointer is already there.
 pub fn move_pointer(x: i32, y: i32) {
     if use_gnome() {
         gnome::move_pointer(x, y);
@@ -78,7 +79,7 @@ pub fn move_pointer(x: i32, y: i32) {
         let (xs, ys) = (x.to_string(), y.to_string());
         run_ydo(&["mousemove", "-a", "-x", &xs, "-y", &ys]);
     } else {
-        run_xdotool(&["mousemove", "--sync", &x.to_string(), &y.to_string()]);
+        run_xdotool(&["mousemove", &x.to_string(), &y.to_string()]);
     }
 }
 
@@ -137,9 +138,9 @@ fn click_now(x: i32, y: i32, button: i32, count: i32) {
         // widget see the pointer enter (GTK buttons ignore a release
         // when they missed the Enter, e.g. second click on the same
         // spot after a window was mapped or raised over it).
-        run_xdotool(&["mousemove", "--sync", &(x + 1).to_string(), &(y + 1).to_string()]);
+        run_xdotool(&["mousemove", &(x + 1).to_string(), &(y + 1).to_string()]);
         sleep(Duration::from_millis(15));
-        run_xdotool(&["mousemove", "--sync", &x.to_string(), &y.to_string()]);
+        run_xdotool(&["mousemove", &x.to_string(), &y.to_string()]);
         sleep(Duration::from_millis(40));
         run_xdotool(&["click", "--repeat", &cs, "--delay", "80", &bs]);
     }
@@ -161,7 +162,7 @@ pub fn long_press_at(x: i32, y: i32, button: i32, ms: u64) {
         run_ydo(&["click", &up]);
     } else {
         let bs = button.to_string();
-        run_xdotool(&["mousemove", "--sync", &x.to_string(), &y.to_string(), "mousedown", &bs]);
+        run_xdotool(&["mousemove", &x.to_string(), &y.to_string(), "mousedown", &bs]);
         sleep(Duration::from_millis(ms));
         run_xdotool(&["mouseup", &bs]);
     }
@@ -170,7 +171,7 @@ pub fn long_press_at(x: i32, y: i32, button: i32, ms: u64) {
 // Press, move in small steps (toolkits need real motion events past
 // their drag threshold), hover on the drop target, release.
 // modifiers: keys held during the drag ("ctrl" copies in file managers).
-pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold_ms: u64, modifiers: &[String]) {
+pub fn drag_at((x1, y1): (i32, i32), (x2, y2): (i32, i32), button: i32, steps: i32, hold_ms: u64, modifiers: &[String]) {
     let steps = if steps > 0 {
         steps.clamp(2, 200)
     } else {
@@ -209,7 +210,7 @@ pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold
     for m in modifiers {
         run_xdotool(&["keydown", m]);
     }
-    run_xdotool(&["mousemove", "--sync", &x1.to_string(), &y1.to_string()]);
+    run_xdotool(&["mousemove", &x1.to_string(), &y1.to_string()]);
     sleep(Duration::from_millis(60));
     run_xdotool(&["mousedown", &bs]);
     sleep(Duration::from_millis(hold_ms));
@@ -259,7 +260,7 @@ pub fn scroll_at(x: Option<(i32, i32)>, direction: &str, amount: i32) -> bool {
         _ => return false,
     };
     if let Some((x, y)) = x {
-        run_xdotool(&["mousemove", "--sync", &x.to_string(), &y.to_string()]);
+        run_xdotool(&["mousemove", &x.to_string(), &y.to_string()]);
     }
     run_xdotool(&["click", "--repeat", &amount.to_string(), "--delay", "30", btn])
 }
