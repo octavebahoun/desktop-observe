@@ -1,4 +1,4 @@
-# agent — boucle de décision sans IA (branche feat/boucle-decision)
+# agent — boucle de décision sans IA
 
 `src/bin/agent/` est un second binaire du crate. Il parle au serveur
 desktop-observe (TCP, lignes JSON) et exécute des **objectifs** écrits en
@@ -8,7 +8,7 @@ JSON. Aucun modèle d'IA, aucune API payante : uniquement des règles en Rust.
     ./target/debug/desktop-observe &            # le serveur
     ./target/debug/agent goals/galculator-2475.json
     ./target/debug/agent goals/*.json --shots captures/ --report rapport.json
-    ./target/debug/agent goals/compteur.json --trace   # voir chaque requête
+    ./target/debug/agent goals/banc-essai.json --trace   # voir chaque requête
 
 Options : `--addr H:P` (ou `DESKTOP_OBSERVE_ADDR`), `--report F.json`
 (rapport détaillé), `--shots DIR` (capture d'écran à la fin de chaque
@@ -99,16 +99,12 @@ Exemple :
 
 | fichier | ce qu'il prouve | résultat |
 |---|---|---|
-| `compteur.json` | clic flou « Incrementer », frappe unicode, relecture | RÉUSSI |
 | `galculator-2475.json` | 55 × 45 = 2475 bouton par bouton | RÉUSSI |
 | `mousepad-enregistrer.json` | nouvelle fenêtre, frappe, menu Fichier > Enregistrer sous, chemin, Enregistrer, fichier vérifié, fermeture | RÉUSSI |
 | `thunar-glisser.json` | glisser rapport.txt dans classeur, fichier déplacé vérifié, double-clic dossier | RÉUSSI |
 | `terminal-onglet.json` | commande, menu Fichier > Ouvrir un onglet (2 onglets), sortie, fermeture | RÉUSSI |
 | `gtk4-calculatrice.json` | recherche d'app (App Finder), GNOME Calculator GTK4 : 12 × 12 = 144 | RÉUSSI |
-| `banc-essai.json` | liste déroulante → « Bleu », ligne hors champ (repli AT-SPI → clavier), cible absente → cible de repli | RÉUSSI |
-
-Captures : `/workspace/orelia-dev/desktop-observe-tests/agent-captures/`,
-rapport détaillé : `/workspace/orelia-dev/desktop-observe-tests/agent-rapport-final.json`.
+| `banc-essai.json` | liste déroulante, ligne hors champ, cible absente → cible de repli, sur l'app de `tests/e2e/` | réécrit, pas encore rejoué |
 
 ## Limites
 

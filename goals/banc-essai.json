@@ -1,22 +1,27 @@
 {
-  "name": "Banc d'essai : liste déroulante, liste longue, case, repli",
+  "name": "Banc d'essai : liste déroulante, liste longue, repli",
   "steps": [
     {
+      "do": "run",
+      "command": "mkdir -p /tmp/desktop-observe",
+      "label": "dossier du journal"
+    },
+    {
       "do": "open_app",
-      "command": "python3 /workspace/orelia-dev/desktop-observe-tests/banc_gtk.py",
+      "command": "python3 ${GOAL_DIR}/../tests/e2e/app.py 'Test bench' /tmp/desktop-observe/banc-${TS}.log",
       "window": {
-        "title": "Banc"
-      },
-      "reuse": true
+        "title": "Test bench"
+      }
     },
     {
       "do": "click",
       "target": {
+        "name": "Color",
         "role": "combo box"
       },
       "expect": {
         "element": {
-          "name": "Bleu",
+          "name": "Blue",
           "role": "menu item"
         }
       },
@@ -25,35 +30,32 @@
     {
       "do": "click",
       "target": {
-        "name": "Bleu",
+        "name": "Blue",
         "role": "menu item"
       },
       "expect": {
         "gone": {
-          "name": "Bleu",
+          "name": "Blue",
           "role": "menu item"
         }
       }
     },
     {
-      "do": "assert_text",
-      "target": {
-        "role": "combo box"
-      },
-      "contains": "Bleu"
+      "do": "assert_file",
+      "path": "/tmp/desktop-observe/banc-${TS}.log",
+      "contains": "color Blue"
     },
     {
       "do": "click",
       "target": {
-        "name": "Élément 150"
+        "name": "Row 150"
       },
       "label": "ligne hors champ d'une longue liste"
     },
     {
-      "do": "double_click",
-      "target": {
-        "name": "Element 151"
-      }
+      "do": "assert_file",
+      "path": "/tmp/desktop-observe/banc-${TS}.log",
+      "contains": "row Row 150"
     },
     {
       "do": "click",
@@ -63,11 +65,8 @@
       },
       "alternates": [
         {
-          "name": "Incrémenter",
+          "name": "Add one",
           "role": "button"
-        },
-        {
-          "role": "check box"
         }
       ],
       "timeout_ms": 3000,
@@ -75,8 +74,15 @@
     },
     {
       "do": "assert_file",
-      "path": "/workspace/orelia-dev/desktop-observe-tests/banc.log",
-      "contains": "Élément 151"
+      "path": "/tmp/desktop-observe/banc-${TS}.log",
+      "contains": "count 1"
+    },
+    {
+      "do": "window",
+      "op": "close",
+      "window": {
+        "title": "Test bench"
+      }
     }
   ]
 }

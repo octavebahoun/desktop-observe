@@ -1,0 +1,27 @@
+name: Bug
+description: Something does not work / Quelque chose ne marche pas
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: Include the JSON request and its answer. Remove private text first.
+    validations: {required: true}
+  - type: input
+    id: system
+    attributes:
+      label: Distribution, desktop and version
+      placeholder: Ubuntu 26.04, GNOME 50, Wayland
+    validations: {required: true}
+  - type: textarea
+    id: detect
+    attributes:
+      label: Answer of detect
+      description: "echo '{\"type\":\"detect\"}' | nc -q1 127.0.0.1 8765"
+      render: json
+    validations: {required: true}
+  - type: input
+    id: app
+    attributes:
+      label: App concerned, and its version
