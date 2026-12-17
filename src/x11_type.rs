@@ -16,7 +16,7 @@ use x11rb::wrapper::ConnectionExt as _;
 
 const SHIFT_L: u32 = 0xffe1;
 
-fn keysym_for(c: char) -> u32 {
+pub(crate) fn keysym_for(c: char) -> u32 {
     match c {
         '\n' => 0xff0d,
         '\t' => 0xff09,

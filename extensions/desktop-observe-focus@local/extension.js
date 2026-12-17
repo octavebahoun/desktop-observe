@@ -1,3 +1,4 @@
+import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
 import GLib from 'gi://GLib';
 import Meta from 'gi://Meta';
@@ -24,11 +25,29 @@ const INTERFACE_XML = `
       <arg type="b" direction="out" name="focused"/>
     </method>
     <method name="GetWindows">
-      <arg type="a(tssiiiiibbii)" direction="out" name="windows"/>
+      <arg type="a(tssiiiiibbiiii)" direction="out" name="windows"/>
     </method>
     <method name="ActivateWindow">
       <arg type="t" direction="in" name="id"/>
       <arg type="b" direction="out" name="found"/>
+    </method>
+    <method name="MovePointer">
+      <arg type="i" direction="in" name="x"/>
+      <arg type="i" direction="in" name="y"/>
+    </method>
+    <method name="Button">
+      <arg type="u" direction="in" name="button"/>
+      <arg type="b" direction="in" name="pressed"/>
+    </method>
+    <method name="Scroll">
+      <arg type="u" direction="in" name="direction"/>
+    </method>
+    <method name="Key">
+      <arg type="u" direction="in" name="keysym"/>
+      <arg type="b" direction="in" name="pressed"/>
+    </method>
+    <method name="TypeText">
+      <arg type="s" direction="in" name="text"/>
     </method>
     <signal name="FocusChanged">
       <arg type="s" name="app"/>
@@ -68,6 +87,8 @@ class FocusService {
 
     _windowTuple(w) {
         const rect = w.get_frame_rect();
+        // What the app itself draws: its own shadow, not GNOME's title bar.
+        const client = w.frame_rect_to_client_rect(rect);
         const ws = w.get_workspace();
         return [
             w.get_id(),
@@ -79,6 +100,7 @@ class FocusService {
             w.has_focus(),
             ws ? ws.index() : -1,
             w.get_monitor(),
+            client.x, client.y,
         ];
     }
 
@@ -103,6 +125,42 @@ class FocusService {
         return true;
     }
 
+    // Input: virtual devices inside GNOME, so positions are the ones of
+    // GetWindows and keysyms follow the user's keyboard layout. Timing
+    // and gestures are the server's job.
+    MovePointer(x, y) {
+        this._pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+    }
+
+    Button(button, pressed) {
+        this._pointer.notify_button(GLib.get_monotonic_time(), button,
+            pressed ? Clutter.ButtonState.PRESSED : Clutter.ButtonState.RELEASED);
+    }
+
+    Scroll(direction) {
+        this._pointer.notify_discrete_scroll(GLib.get_monotonic_time(),
+            direction, Clutter.ScrollSource.WHEEL);
+    }
+
+    Key(keysym, pressed) {
+        this._keyboard.notify_keyval(GLib.get_monotonic_time(), keysym,
+            pressed ? Clutter.KeyState.PRESSED : Clutter.KeyState.RELEASED);
+    }
+
+    // Like GNOME's on-screen keyboard: any character through the input
+    // method, else (X11 apps) key by key, limited to the layout.
+    TypeText(text) {
+        if (Main.inputMethod.currentFocus) {
+            Main.inputMethod.commit(text);
+            return;
+        }
+        for (const c of text) {
+            const keysym = Clutter.unicode_to_keysym(c.codePointAt(0));
+            this.Key(keysym, true);
+            this.Key(keysym, false);
+        }
+    }
+
     _onFocus() {
         this._cached = this._read();
         const [app, title, pid] = this._cached;
@@ -115,6 +173,9 @@ class FocusService {
     }
 
     start(display) {
+        const seat = global.stage.context.get_backend().get_default_seat();
+        this._pointer = seat.create_virtual_device(Clutter.InputDeviceType.POINTER_DEVICE);
+        this._keyboard = seat.create_virtual_device(Clutter.InputDeviceType.KEYBOARD_DEVICE);
         this._conn = Gio.bus_get_sync(Gio.BusType.SESSION, null);
         this._busId = Gio.bus_own_name_on_connection(
             this._conn, BUS_NAME, Gio.BusNameOwnerFlags.NONE,
@@ -129,6 +190,8 @@ class FocusService {
         if (this._focusId)
             display.disconnect(this._focusId);
         this._focusId = 0;
+        this._pointer = null;
+        this._keyboard = null;
         if (this._conn) {
             this._exported.unexport();
             if (typeof Gio.bus_unown_name === 'function')

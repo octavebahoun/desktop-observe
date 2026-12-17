@@ -22,4 +22,4 @@ Travailler dans une app qui n'a pas le focus :
 - Une connexion TCP par appel : un agent inactif ne bloque pas les autres clients.
 - Garder la confirmation de l'agent sur `act` : il peut tout faire, y compris
   taper dans un terminal.
-- `window` ne marche que sous X11 (voir les limites de `PROTOCOLE.md`).
+- `window` : toutes les opérations sous X11, seulement `activate` sous GNOME Wayland.

@@ -6,6 +6,7 @@ mod element_act;
 mod filter;
 mod focus_gnome;
 mod input;
+mod input_gnome;
 mod join_all;
 mod json;
 mod launch;
