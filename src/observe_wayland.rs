@@ -182,12 +182,10 @@ async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
             }
             let conn = conn.clone();
             let frame = entry.frame.clone();
-            let offset = entry
-                .meta
-                .as_ref()
-                .map(|m| (m.x, m.y))
-                .unwrap_or((0, 0));
+            let meta = entry.meta.clone();
             ex_futs.push(Box::pin(async move {
+                let frame_extents = crate::tree::extents(&conn, &frame).await;
+                let offset = meta.map_or((0, 0), |m| m.origin(frame_extents));
                 let (els, tr) = crate::tree::extract_window(&conn, &frame, offset).await;
                 (ai, wi, els, tr)
             }));

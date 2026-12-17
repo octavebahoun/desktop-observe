@@ -62,6 +62,7 @@ mod tests {
         MutterWindow {
             id, app: "org.gnome.TextEditor.desktop".into(), title: title.into(), pid: 7, x: 0, y: 0,
             width: 1, height: 1, minimized: false, focused: false, workspace: 0, monitor: 0,
+            client_x: 0, client_y: 0,
         }
     }
 

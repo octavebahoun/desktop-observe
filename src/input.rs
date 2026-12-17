@@ -1,3 +1,4 @@
+use crate::input_gnome as gnome;
 use std::process::Command;
 use std::thread::sleep;
 use std::time::Duration;
@@ -5,9 +6,12 @@ use std::time::Duration;
 // Input injection backends.
 // - xdotool (XTEST): default on X11, exact pixel coordinates, keysym
 //   remapping for any unicode character.
-// - ydotool (uinput, kernel level): default under Wayland when the
-//   daemon socket exists, reaches native Wayland apps.
-// DESKTOP_OBSERVE_INPUT=xdotool|ydotool forces one.
+// - gnome (Shell extension, input_gnome.rs): default under GNOME
+//   Wayland, exact positions and the user's keyboard layout.
+// - ydotool (uinput, kernel level): other Wayland desktops, when the
+//   daemon socket exists. Types as on a US keyboard, and reaches a
+//   point through the top-left corner (opens GNOME's hot corner).
+// DESKTOP_OBSERVE_INPUT=xdotool|gnome|ydotool forces one.
 
 fn run_xdotool(args: &[&str]) -> bool {
     Command::new("xdotool")
@@ -29,16 +33,24 @@ pub fn ydotool_up() -> bool {
     std::path::Path::new("/tmp/.ydotool_socket").exists()
 }
 
-fn use_ydotool() -> bool {
+pub fn backend_name() -> &'static str {
     match std::env::var("DESKTOP_OBSERVE_INPUT").unwrap_or_default().as_str() {
-        "ydotool" => true,
-        "xdotool" => false,
-        _ => !crate::detect::is_x11() && ydotool_up(),
+        "gnome" => "gnome",
+        "ydotool" => "ydotool",
+        "xdotool" => "xdotool",
+        _ if crate::detect::is_x11() => "xdotool",
+        _ if gnome::available() => "gnome",
+        _ if ydotool_up() => "ydotool",
+        _ => "xdotool",
     }
 }
 
-pub fn backend_name() -> &'static str {
-    if use_ydotool() { "ydotool" } else { "xdotool" }
+fn use_gnome() -> bool {
+    backend_name() == "gnome"
+}
+
+fn use_ydotool() -> bool {
+    backend_name() == "ydotool"
 }
 
 fn run_ydo(args: &[&str]) -> bool {
@@ -58,6 +70,10 @@ fn btn_code(button: i32) -> i32 {
 }
 
 pub fn move_pointer(x: i32, y: i32) {
+    if use_gnome() {
+        gnome::move_pointer(x, y);
+        return;
+    }
     if use_ydotool() {
         let (xs, ys) = (x.to_string(), y.to_string());
         run_ydo(&["mousemove", "-a", "-x", &xs, "-y", &ys]);
@@ -102,6 +118,10 @@ pub fn click_at(x: i32, y: i32, button: i32, count: i32) {
 
 fn click_now(x: i32, y: i32, button: i32, count: i32) {
     crate::marker::hide_for_input();
+    if use_gnome() {
+        gnome::click(x, y, button, count);
+        return;
+    }
     if use_ydotool() {
         move_pointer(x, y);
         let hex = format!("{:#x}", 0xC0 | btn_code(button));
@@ -128,6 +148,10 @@ fn click_now(x: i32, y: i32, button: i32, count: i32) {
 
 pub fn long_press_at(x: i32, y: i32, button: i32, ms: u64) {
     crate::marker::hide_for_input();
+    if use_gnome() {
+        gnome::long_press(x, y, button, ms);
+        return;
+    }
     if use_ydotool() {
         move_pointer(x, y);
         let (down, up) = (
@@ -155,6 +179,16 @@ pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold
     } else {
         ((x2 - x1).abs().max((y2 - y1).abs()) / 20).clamp(8, 60)
     };
+    if use_gnome() {
+        for m in modifiers {
+            key_down(m);
+        }
+        gnome::drag((x1, y1), (x2, y2), button, steps, hold_ms);
+        for m in modifiers.iter().rev() {
+            key_up(m);
+        }
+        return;
+    }
     if use_ydotool() {
         move_pointer(x1, y1);
         let (down, up) = (
@@ -202,6 +236,9 @@ pub fn drag_at(x1: i32, y1: i32, x2: i32, y2: i32, button: i32, steps: i32, hold
 pub fn scroll_at(x: Option<(i32, i32)>, direction: &str, amount: i32) -> bool {
     crate::marker::hide_for_input();
     let amount = amount.clamp(1, 50);
+    if use_gnome() {
+        return gnome::scroll(x, direction, amount);
+    }
     if use_ydotool() {
         if let Some((x, y)) = x {
             move_pointer(x, y);
@@ -230,6 +267,10 @@ pub fn scroll_at(x: Option<(i32, i32)>, direction: &str, amount: i32) -> bool {
 }
 
 pub fn type_text(text: &str, delay_ms: u64) {
+    if use_gnome() {
+        gnome::type_text(text);
+        return;
+    }
     if use_ydotool() {
         let d = delay_ms.to_string();
         run_ydo(&["type", "--key-delay", &d, text]);
@@ -349,6 +390,9 @@ fn xdotool_spec(spec: &str) -> String {
 
 pub fn press_key(spec: &str, repeat: i32) -> bool {
     let repeat = repeat.clamp(1, 100);
+    if use_gnome() {
+        return gnome::press_key(spec, repeat);
+    }
     if use_ydotool() {
         if let Some(codes) = key_codes(spec) {
             let mut args: Vec<String> = Vec::new();
@@ -375,9 +419,15 @@ pub fn press_key(spec: &str, repeat: i32) -> bool {
 
 // Hold keys down / release them (for modifier-click combos).
 pub fn key_down(spec: &str) -> bool {
+    if use_gnome() {
+        return gnome::hold_key(spec, true);
+    }
     run_xdotool(&["keydown", &xdotool_spec(spec)])
 }
 
 pub fn key_up(spec: &str) -> bool {
+    if use_gnome() {
+        return gnome::hold_key(spec, false);
+    }
     run_xdotool(&["keyup", &xdotool_spec(spec)])
 }

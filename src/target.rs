@@ -156,17 +156,16 @@ impl Found {
     }
 }
 
-// The window the user/agent is on: pid, title, screen offset of its
-// window-relative coordinates (X11: (0,0), apps give screen coords).
-pub async fn active_window() -> Option<(i32, String, (i32, i32))> {
+// The window the user/agent is on: pid, title.
+pub async fn active_window() -> Option<(i32, String)> {
     if crate::detect::is_x11() {
         let desk = crate::x11_windows::snapshot()?;
         let id = desk.active?;
         let w = desk.windows.iter().find(|w| w.id == id)?;
-        return Some((w.pid, w.title.clone(), (0, 0)));
+        return Some((w.pid, w.title.clone()));
     }
     let m = crate::focus_gnome::windows().await.into_iter().find(|w| w.focused)?;
-    Some((m.pid, m.title, (m.x, m.y)))
+    Some((m.pid, m.title))
 }
 
 type AppItem = Option<(String, i32, Vec<ObjectRefOwned>)>;
@@ -269,15 +268,14 @@ pub async fn frames(conn: &zbus::Connection) -> Vec<FrameInfo> {
         .collect();
     if crate::detect::is_x11() {
         x11_window_offsets(&mut out);
+    } else {
+        wayland_window_offsets(conn, &mut out).await;
     }
-    if let Some((apid, atitle, offset)) = active {
+    if let Some((apid, atitle)) = active {
         let mut best: Option<(usize, f64)> = None;
         for (i, f) in out.iter_mut().enumerate() {
             if f.pid == apid && apid != 0 {
                 f.in_focused_app = true;
-                if !crate::detect::is_x11() {
-                    f.offset = offset;
-                }
                 let sc = if f.title == atitle {
                     2.0
                 } else {
@@ -293,6 +291,22 @@ pub async fn frames(conn: &zbus::Connection) -> Vec<FrameInfo> {
         }
     }
     out
+}
+
+// Wayland apps only know window-relative coordinates: each frame gets
+// the origin of its Mutter window (same process or title, best title).
+async fn wayland_window_offsets(conn: &zbus::Connection, out: &mut [FrameInfo]) {
+    let wins = crate::focus_gnome::windows().await;
+    for f in out.iter_mut() {
+        let score = |title: &str| if title == f.title { 2.0 } else { title_score(&f.title, title) };
+        let best = wins
+            .iter()
+            .filter(|w| w.pid == f.pid || w.title == f.title)
+            .max_by(|a, b| score(&a.title).total_cmp(&score(&b.title)));
+        if let Some(w) = best {
+            f.offset = w.origin(crate::tree::extents(conn, &f.obj).await);
+        }
+    }
 }
 
 // GTK4 frames on X11: window-relative coordinates, so the frame gets
