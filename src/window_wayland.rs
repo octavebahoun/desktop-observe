@@ -45,7 +45,8 @@ pub async fn window_act(req: &Value) -> Result<Value, String> {
         return Err("the window was closed".into());
     }
     // Focus moves asynchronously: report success only once it is there.
-    for _ in 0..20 {
+    // An app that has just opened takes up to 2 s.
+    for _ in 0..60 {
         if let Some(w) = windows().await.iter().find(|w| w.id == id && w.focused) {
             return Ok(json!({"op": op, "window": win_json(w)}));
         }

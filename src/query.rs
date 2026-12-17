@@ -32,7 +32,12 @@ pub async fn find(conn: &zbus::Connection, req: &Value) -> Value {
         if let Some(t) = crate::element_act::get_text(conn, &f.obj, &f.role, text_max).await {
             v["text"] = json!(t);
         }
-        if let Some((sel, caret)) = crate::element_act::selection(conn, &f.obj).await {
+        // Asking another widget makes GTK 3 log a critical error.
+        let selection = match crate::tree::has_text_content(&f.role) {
+            true => crate::element_act::selection(conn, &f.obj).await,
+            false => None,
+        };
+        if let Some((sel, caret)) = selection {
             v["caret"] = json!(caret);
             v["selection"] = json!(sel
                 .iter()

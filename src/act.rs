@@ -10,7 +10,7 @@ use std::time::Duration;
 // (see target.rs); element verbs go through AT-SPI first and fall
 // back to pointer/keyboard when the app does not implement them.
 // Every result reports the strategy used, the element touched, and
-// the agent cursor (agent_state). Full list in RESUME.md.
+// the agent cursor (agent_state). Full list in PROTOCOLE.md.
 
 fn geti(v: &Value, k: &str) -> Option<i32> {
     v.get(k).and_then(|x| x.as_i64().or_else(|| x.as_f64().map(|f| f as i64))).map(|x| x as i32)
@@ -116,6 +116,12 @@ async fn point(req: &Value) -> Result<((i32, i32), Option<Found>), String> {
     Ok((aim(req, &f), Some(f)))
 }
 
+// Under Wayland an open menu is a surface of its own, at a place only the
+// compositor knows: the mouse would land beside its items.
+fn in_wayland_menu(f: &Found) -> bool {
+    !crate::detect::is_x11() && f.role.contains("menu item")
+}
+
 fn el(f: &Option<Found>) -> Value {
     f.as_ref().map(|f| f.to_json()).unwrap_or(Value::Null)
 }
@@ -156,6 +162,16 @@ async fn act_async(req: &Value) -> String {
             };
             let mods = modifiers(req);
             agent_state::record_click(x, y);
+            if let Some(f) = f.as_ref().filter(|f| (button, count) == (1, 1) && mods.is_empty() && in_wayland_menu(f)) {
+                let pressed = match conn().await {
+                    Ok(c) => ea::press_auto(&c, f, None, "atspi").await,
+                    Err(e) => Err(e),
+                };
+                return match pressed {
+                    Ok(s) => ok(action, json!({"strategy": s, "element": f.to_json()})),
+                    Err(e) => err(action, e),
+                };
+            }
             for m in &mods {
                 input::key_down(m);
             }
@@ -195,10 +211,8 @@ async fn act_async(req: &Value) -> String {
                 (Err(e), _) | (_, Err(e)) => return err(action, e),
             };
             input::drag_at(
-                x1,
-                y1,
-                x2,
-                y2,
+                (x1, y1),
+                (x2, y2),
                 geti(req, "button").unwrap_or(1),
                 geti(req, "steps").unwrap_or(0),
                 geti(req, "hold_ms").unwrap_or(150).max(0) as u64,
@@ -416,7 +430,7 @@ async fn act_async(req: &Value) -> String {
             Err(e) => err(action, e),
         },
         "" => err(action, "act needs an action"),
-        other => err(other, format!("unknown action {other:?}; see RESUME.md for the list")),
+        other => err(other, format!("unknown action {other:?}; see PROTOCOLE.md for the list")),
     }
 }
 

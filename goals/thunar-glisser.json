@@ -3,12 +3,12 @@
   "steps": [
     {
       "do": "run",
-      "command": "D=/workspace/orelia-dev/desktop-observe-tests/agent-sorties/thunar-${TS}; mkdir -p \"$D/classeur\" && printf 'contenu de test\\n' > \"$D/rapport.txt\"",
+      "command": "D=/tmp/desktop-observe/thunar-${TS}; mkdir -p \"$D/classeur\" && printf 'contenu de test\\n' > \"$D/rapport.txt\"",
       "label": "dossier de test"
     },
     {
       "do": "open_app",
-      "command": "thunar /workspace/orelia-dev/desktop-observe-tests/agent-sorties/thunar-${TS}",
+      "command": "thunar /tmp/desktop-observe/thunar-${TS}",
       "window": {
         "title": "thunar-${TS}"
       }
@@ -36,7 +36,7 @@
     },
     {
       "do": "assert_file",
-      "path": "/workspace/orelia-dev/desktop-observe-tests/agent-sorties/thunar-${TS}/classeur/rapport.txt",
+      "path": "/tmp/desktop-observe/thunar-${TS}/classeur/rapport.txt",
       "contains": "contenu de test"
     },
     {

@@ -1,4 +1,4 @@
-# desktop-observe — protocole (branche feat/outil-x11)
+# desktop-observe — protocole
 
 Serveur local : TCP `127.0.0.1:8765` (`DESKTOP_OBSERVE_ADDR` pour changer).
 Une requête JSON **sur une seule ligne** → une réponse JSON sur une ligne.
@@ -166,23 +166,26 @@ Code : `src/marker.rs` (fenêtre X11), `src/marker/scene.rs` (animation),
 
 ## Résultats des tests X11 (16 décembre 2026, Xvfb + xfwm4, Debian 13)
 
-Captures dans `/workspace/orelia-dev/desktop-observe-tests/`.
-
-| scénario | résultat | capture |
-|---|---|---|
-| Compteur GTK : clic + activate « Incrémenter », saisie unicode, set_text | OK | 01-compteur.png |
-| Mousepad : open_app, saisie accents + emoji, menu Fichier > Enregistrer sous, chemin, Enregistrer | OK (fichier écrit) | 02, 03, 05-mousepad-saved.png |
-| Galculator : AC 5 5 × 4 5 = → 2475 | OK | 06-galculator-2475.png |
-| Thunar : double-clic dossier, glisser fichier → dossier (coords et ancres), menu contextuel, renommer | OK | 07, 08-thunar-drag, 09, 10-thunar-renamed.png |
-| Terminal : saisie de commande, attente du texte, menu « Fichier > Ouvrir un onglet » | OK | 11-terminal-newtab.png |
-| Fenêtres : activer, max/restaurer, plein écran, déplacer/redimensionner, minimiser, espace de travail | OK | 12-window-mgmt.png |
-| Banc d'essai : appui long 901 ms, clic droit, case à cocher, spin 42, curseur 75, glisser-déposer, onglet, molette | OK | 13-banc.png |
-| Liste : clic sur « Élément 150 » et 199 hors champ, double-clic ligne, combo → « Bleu » | OK | 14-banc-list.png |
-| Mousepad : sélection par glisser, triple-clic ligne, select_text + ctrl+c, caret fin + ctrl+v | OK | 15-mousepad-select-drag.png |
-| App Finder : taper « calcul », double-clic → GNOME Calculator (GTK4) lancé | OK | 16-gtk4-calc.png |
-| GNOME Calculator (GTK4) : 6×7= par clics souris, 12+30= par AT-SPI, set_text « 100/4 » + Entrée → 25 | OK | 17, 18-gtk4-calc.png |
+| scénario | résultat |
+|---|---|
+| Compteur GTK : clic + activate « Incrémenter », saisie unicode, set_text | OK |
+| Mousepad : open_app, saisie accents + emoji, menu Fichier > Enregistrer sous, chemin, Enregistrer | OK (fichier écrit) |
+| Galculator : AC 5 5 × 4 5 = → 2475 | OK |
+| Thunar : double-clic dossier, glisser fichier → dossier (coords et ancres), menu contextuel, renommer | OK |
+| Terminal : saisie de commande, attente du texte, menu « Fichier > Ouvrir un onglet » | OK |
+| Fenêtres : activer, max/restaurer, plein écran, déplacer/redimensionner, minimiser, espace de travail | OK |
+| Banc d'essai : appui long 901 ms, clic droit, case à cocher, spin 42, curseur 75, glisser-déposer, onglet, molette | OK |
+| Liste : clic sur « Élément 150 » et 199 hors champ, double-clic ligne, combo → « Bleu » | OK |
+| Mousepad : sélection par glisser, triple-clic ligne, select_text + ctrl+c, caret fin + ctrl+v | OK |
+| App Finder : taper « calcul », double-clic → GNOME Calculator (GTK4) lancé | OK |
+| GNOME Calculator (GTK4) : 6×7= par clics souris, 12+30= par AT-SPI, set_text « 100/4 » + Entrée → 25 | OK |
 
 ## Limites connues
+
+- **`observe` sous Wayland** : pas de `ref`, de `text` ni de `focused_window`, et
+  `window_id`, `all_trees`, `text_max` sont ignorés. Viser par le nom, ou passer par `find`.
+- **Menus GTK 4** : leurs entrées n'ont pas de nom, on ne peut pas les viser par le nom.
+- **`open_app` sous Wayland** n'attend pas la fenêtre : faire un `wait` ensuite.
 
 - **Wayland : `observe` et `window activate` testés** (17 décembre 2026, GNOME Shell 50.1
   headless isolé, deux apps GTK3).

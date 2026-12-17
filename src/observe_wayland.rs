@@ -104,7 +104,7 @@ async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
             .iter()
             .filter_map(|item| item.as_ref().map(|(n, _, ms)| (*ms, n.clone())))
             .collect();
-        p1.sort_by(|a, b| b.0.cmp(&a.0));
+        p1.sort_by_key(|p| std::cmp::Reverse(p.0));
         for (ms, name) in p1.iter().take(5) {
             eprintln!("[profile] phase1 {ms}ms {name}");
         }
@@ -122,7 +122,7 @@ async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
                 })
             })
             .collect();
-        p2.sort_by(|a, b| b.0.cmp(&a.0));
+        p2.sort_by_key(|p| std::cmp::Reverse(p.0));
         for (ms, name) in p2.iter().take(5) {
             eprintln!("[profile] phase2 {ms}ms {name}");
         }
@@ -165,7 +165,8 @@ async fn collect() -> Vec<(String, Vec<WindowInfo>)> {
     }
     // Phase 3: pruned accessibility tree of every window, concurrently.
     let t_ph3 = Instant::now();
-    let mut ex_futs: Vec<BoxFut<(usize, usize, Vec<crate::tree::Element>, bool)>> = Vec::new();
+    type Tree = (usize, usize, Vec<crate::tree::Element>, bool); // app, window, elements, truncated
+    let mut ex_futs: Vec<BoxFut<Tree>> = Vec::new();
     for (ai, entries) in entries_by_app.iter().enumerate() {
         // The shell's Main stage tree is enormous and not app content.
         let skip_tree = phase1

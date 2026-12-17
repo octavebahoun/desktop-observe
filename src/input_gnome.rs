@@ -99,9 +99,10 @@ fn key(keysym: u32, pressed: bool) -> bool {
 fn tap(keysyms: &[u32]) -> bool {
     let down = keysyms.iter().all(|k| key(*k, true));
     sleep(STEP);
-    let up = keysyms.iter().rev().fold(true, |ok, k| key(*k, false) && ok);
+    // Not all(): it stops at the first failure and leaves the other keys down.
+    let stuck = keysyms.iter().rev().filter(|k| !key(**k, false)).count();
     sleep(STEP);
-    down && up
+    down && stuck == 0
 }
 
 pub fn press_key(spec: &str, repeat: i32) -> bool {
