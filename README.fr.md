@@ -5,6 +5,12 @@ modèle d'image. Comme Playwright, mais pour tout le bureau.
 
 *English version: [README.md](./README.md).*
 
+<p align="center">
+  <img src="docs/demo.gif" width="900" alt="Un agent écrit une liste de courses, l'enregistre, la range dans un nouveau dossier, la renomme, change un réglage, utilise le terminal et la calculatrice.">
+</p>
+
+<p align="center"><em>Vraie session sous X11, sans coupe et à la vraie vitesse. À gauche le bureau, à droite les requêtes et réponses.</em></p>
+
 L'agent lit les fenêtres, boutons, champs et menus en JSON, agit sur l'un d'eux par
 son nom, puis relit pour vérifier l'effet. Le serveur est en Rust ; un serveur MCP
 est fourni.
@@ -62,6 +68,20 @@ Limites à connaître :
   lent. Menus des apps GTK 4 : entrées sans nom.
 - Sous Wayland, `observe` ne donne ni `ref` ni texte : viser par le nom, ou passer par `find`.
 - L'intérieur de Chrome est exclu exprès : prendre un outil de navigateur.
+
+## Vitesse
+
+Médiane de 50 mesures sur un i5-6200U, sous GNOME :
+
+| | calculatrice GTK 4 | grande fenêtre GTK 3 |
+|---|---|---|
+| `observe` | **15 ms** | **106 ms** |
+| même fenêtre lue en Python | 262 ms | 151 ms |
+| cliquer un bouton par son nom | 181 ms | 238 ms |
+| observer, cliquer, observer | 215 ms | 514 ms |
+
+Le gain est faible sur une grande fenêtre GTK 3. Chiffres complets et méthode :
+[docs/benchmark.md](./docs/benchmark.md) (en anglais).
 
 ## Sécurité
 

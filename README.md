@@ -8,6 +8,12 @@ Like Playwright, but for the whole desktop.
 
 *Version française : [README.fr.md](./README.fr.md).*
 
+<p align="center">
+  <img src="docs/demo.gif" width="900" alt="An agent writes a shopping list, saves it, files it in a new folder, renames it, changes a setting, uses the terminal and the calculator. The JSON requests scroll on the right.">
+</p>
+
+<p align="center"><em>A real run on X11, uncut and at real speed. Left: the desktop. Right: the requests and answers.</em></p>
+
 The agent reads the windows and their buttons, fields and menus as JSON, acts on
 one of them by name, then reads again to check the effect. The server is written
 in Rust and speaks plain JSON over a local port; an MCP server is included.
@@ -84,6 +90,22 @@ Known limits:
 - On Wayland, `observe` gives neither `ref` nor text: target by name, or use `find`.
 - The inside of Chrome is left out on purpose: use a browser tool for web pages.
 - `observe` stops at 250 elements per window.
+
+## Speed
+
+Median of 50 runs on a 2015 laptop processor (i5-6200U):
+
+| | GNOME, GTK 4 calculator | GNOME, large GTK 3 window | X11, GTK 4 calculator |
+|---|---|---|---|
+| `observe` | **15 ms** | **106 ms** | **23 ms** |
+| same window read in Python | 262 ms | 151 ms | 286 ms |
+| screenshot, before any model looks at it | – | – | 156 ms |
+| click a button by name | 181 ms | 238 ms | 246 ms |
+| observe, click, observe | 215 ms | 514 ms | 289 ms |
+
+The server takes 12 MB of memory. The gain is small on large GTK 3 windows, and a
+large window also makes a long answer (34 kB for 224 elements). All the figures and
+the method: [docs/benchmark.md](./docs/benchmark.md).
 
 ## Security
 
