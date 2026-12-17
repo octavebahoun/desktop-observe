@@ -96,7 +96,7 @@ impl Overlay {
     fn draw(&self, scene: &Scene) -> Result<(), ConnectionError> {
         let (c, win, size) = (&self.conn, self.win, SIZE as u16);
         let mut pixels = scene.draw().take();
-        for p in pixels.chunks_exact_mut(4) {
+        for p in pixels.as_chunks_mut::<4>().0 {
             p.swap(0, 2); // RGBA to the BGRA of X11
         }
         c.put_image(ImageFormat::Z_PIXMAP, self.image, self.gc, size, size, 0, 0, 0, 32, &pixels)?;
@@ -123,7 +123,7 @@ impl Overlay {
 // Horizontal runs of pixels that are more than half opaque.
 fn solid_runs(pixels: &[u8]) -> Vec<Rectangle> {
     let mut runs: Vec<Rectangle> = Vec::new();
-    for (i, p) in pixels.chunks_exact(4).enumerate() {
+    for (i, p) in pixels.as_chunks::<4>().0.iter().enumerate() {
         let (x, y) = ((i as i32 % SIZE) as i16, (i as i32 / SIZE) as i16);
         if p[3] < 128 {
             continue;
