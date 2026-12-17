@@ -15,6 +15,8 @@ const WINDOW_TYPES = [
     Meta.WindowType.MODAL_DIALOG,
 ];
 
+const CORNERS_OFF_MS = 200;
+
 const INTERFACE_XML = `
 <node>
   <interface name="org.desktop_observe.Focus">
@@ -129,7 +131,26 @@ class FocusService {
     // GetWindows and keysyms follow the user's keyboard layout. Timing
     // and gestures are the server's job.
     MovePointer(x, y) {
+        // A jump starting near a hot corner is held back by its barrier
+        // and opens the overview: take the barriers off meanwhile. The
+        // input thread moves the pointer later, hence the delay.
+        if (this._cornersId)
+            GLib.source_remove(this._cornersId);
+        else
+            Main.layoutManager.hotCorners.forEach(c => c?.setBarrierSize(0));
         this._pointer.notify_absolute_motion(GLib.get_monotonic_time(), x, y);
+        this._cornersId = GLib.timeout_add(GLib.PRIORITY_DEFAULT, CORNERS_OFF_MS, () => {
+            this._restoreCorners();
+            return GLib.SOURCE_REMOVE;
+        });
+    }
+
+    _restoreCorners() {
+        this._cornersId = 0;
+        for (const c of Main.layoutManager.hotCorners.filter(c => c)) {
+            c.setBarrierSize(Main.layoutManager.panelBox.height);
+            c._pressureBarrier._isTriggered = false; // its "left" event is lost
+        }
     }
 
     Button(button, pressed) {
@@ -190,6 +211,10 @@ class FocusService {
         if (this._focusId)
             display.disconnect(this._focusId);
         this._focusId = 0;
+        if (this._cornersId) {
+            GLib.source_remove(this._cornersId);
+            this._restoreCorners();
+        }
         this._pointer = null;
         this._keyboard = null;
         if (this._conn) {
