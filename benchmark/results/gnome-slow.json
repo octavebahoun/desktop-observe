@@ -1,0 +1,18 @@
+{
+ "env": "gnome",
+ "observe_slow_healthy": 11.971989006269723,
+ "observe_other_healthy": 115.46112099313177,
+ "click_freeze_ms": 186.1,
+ "observe_during_freeze_ms": [
+  1503.5,
+  1502.9,
+  1503.1,
+  12.9,
+  5.2,
+  174.7
+ ],
+ "observe_other_during_freeze_ms": 208.6,
+ "observe_slow_after_ms": 12.4,
+ "observe_slow_recovered_ms": 13.6,
+ "observe_other_recovered_ms": 233.3
+}

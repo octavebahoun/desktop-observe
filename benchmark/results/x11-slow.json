@@ -1,0 +1,18 @@
+{
+ "env": "x11",
+ "observe_slow_healthy": 13.206902018282562,
+ "observe_other_healthy": 152.0086389791686,
+ "click_freeze_ms": 156.4,
+ "observe_during_freeze_ms": [
+  1207.5,
+  6.1,
+  6.3,
+  8.0,
+  7.3,
+  6.4
+ ],
+ "observe_other_during_freeze_ms": 151.9,
+ "observe_slow_after_ms": 7.3,
+ "observe_slow_recovered_ms": 11.9,
+ "observe_other_recovered_ms": 152.7
+}

@@ -1,0 +1,727 @@
+{
+ "env": "gnome",
+ "runs": 200,
+ "load": [
+  2.701171875,
+  2.42919921875,
+  2.44921875
+ ],
+ "started": "2026-12-18 08:23:18",
+ "gtk3": {
+  "elements": 224,
+  "ping": {
+   "n": 800,
+   "min": 0.09,
+   "median": 0.15,
+   "mean": 0.17,
+   "p50": 0.15,
+   "p95": 0.28,
+   "p99": 0.34,
+   "max": 1.03,
+   "p99_unreliable": false
+  },
+  "detect": {
+   "n": 200,
+   "min": 0.61,
+   "median": 0.77,
+   "mean": 0.83,
+   "p50": 0.77,
+   "p95": 1.17,
+   "p99": 2.1,
+   "max": 2.32,
+   "p99_unreliable": false
+  },
+  "observe_cold": {
+   "n": 200,
+   "min": 105.81,
+   "median": 113.75,
+   "mean": 114.17,
+   "p50": 113.75,
+   "p95": 121.0,
+   "p99": 124.52,
+   "max": 127.96,
+   "p99_unreliable": false
+  },
+  "observe_warm": {
+   "n": 200,
+   "min": 3.53,
+   "median": 4.17,
+   "mean": 4.34,
+   "p50": 4.17,
+   "p95": 5.74,
+   "p99": 6.43,
+   "max": 6.57,
+   "p99_unreliable": false
+  },
+  "observe_expired": {
+   "n": 33,
+   "min": 106.32,
+   "median": 115.45,
+   "mean": 116.92,
+   "p50": 115.45,
+   "p95": 125.75,
+   "p99": 162.05,
+   "max": 162.05,
+   "p99_unreliable": true
+  },
+  "python_atspi_walk": {
+   "n": 33,
+   "min": 113.66,
+   "median": 122.49,
+   "mean": 123.02,
+   "p50": 122.49,
+   "p95": 133.36,
+   "p99": 133.74,
+   "max": 133.74,
+   "p99_unreliable": true
+  },
+  "find_exact": {
+   "n": 200,
+   "min": 140.64,
+   "median": 150.7,
+   "mean": 151.53,
+   "p50": 150.75,
+   "p95": 160.63,
+   "p99": 181.09,
+   "max": 183.19,
+   "p99_unreliable": false
+  },
+  "find_fuzzy": {
+   "n": 200,
+   "min": 138.37,
+   "median": 151.42,
+   "mean": 151.58,
+   "p50": 151.43,
+   "p95": 160.33,
+   "p99": 181.94,
+   "max": 197.26,
+   "p99_unreliable": false
+  },
+  "find_absent": {
+   "n": 20,
+   "min": 109.91,
+   "median": 119.4,
+   "mean": 121.12,
+   "p50": 120.24,
+   "p95": 148.32,
+   "p99": 148.32,
+   "max": 148.32,
+   "p99_unreliable": true
+  },
+  "click_by_name": {
+   "n": 33,
+   "min": 540.92,
+   "median": 551.05,
+   "mean": 550.88,
+   "p50": 551.05,
+   "p95": 553.63,
+   "p99": 553.79,
+   "max": 553.79,
+   "p99_unreliable": true
+  },
+  "loop_observe_act_observe": {
+   "n": 33,
+   "min": 519.17,
+   "median": 549.36,
+   "mean": 549.58,
+   "p50": 549.36,
+   "p95": 568.81,
+   "p99": 574.33,
+   "max": 574.33,
+   "p99_unreliable": true
+  },
+  "response_bytes": 34479,
+  "response_json_bytes": 39456,
+  "find_response_bytes": 337,
+  "wait_present": {
+   "n": 50,
+   "min": 108.54,
+   "median": 150.5,
+   "mean": 151.35,
+   "p50": 150.95,
+   "p95": 167.78,
+   "p99": 188.85,
+   "max": 188.85,
+   "p99_unreliable": true
+  },
+  "wait_timeout": {
+   "n": 20,
+   "min": 387.47,
+   "median": 419.19,
+   "mean": 424.0,
+   "p50": 419.26,
+   "p95": 456.14,
+   "p99": 456.14,
+   "max": 456.14,
+   "p99_unreliable": true
+  },
+  "wait_appearance_total": {
+   "n": 15,
+   "min": 314.47,
+   "median": 327.96,
+   "mean": 328.55,
+   "p50": 327.96,
+   "p95": 344.93,
+   "p99": 344.93,
+   "max": 344.93,
+   "p99_unreliable": true
+  },
+  "wait_appearance_detect": {
+   "n": 15,
+   "min": 180.42,
+   "median": 199.36,
+   "mean": 196.09,
+   "p50": 199.36,
+   "p95": 204.9,
+   "p99": 204.9,
+   "max": 204.9,
+   "p99_unreliable": true
+  },
+  "wait_disappear": {
+   "n": 10,
+   "min": 3310.77,
+   "median": 3343.2,
+   "mean": 3341.13,
+   "p50": 3349.14,
+   "p95": 3372.94,
+   "p99": 3372.94,
+   "max": 3372.94,
+   "p99_unreliable": true
+  },
+  "act_focus": {
+   "n": 50,
+   "min": 120.09,
+   "median": 151.43,
+   "mean": 153.77,
+   "p50": 151.48,
+   "p95": 182.86,
+   "p99": 193.0,
+   "max": 193.0,
+   "p99_unreliable": true
+  },
+  "act_activate": {
+   "n": 50,
+   "min": 153.69,
+   "median": 168.34,
+   "mean": 168.12,
+   "p50": 168.35,
+   "p95": 176.94,
+   "p99": 177.53,
+   "max": 177.53,
+   "p99_unreliable": true
+  },
+  "act_window_activate": {
+   "n": 50,
+   "min": 3.14,
+   "median": 3.79,
+   "mean": 3.97,
+   "p50": 3.8,
+   "p95": 5.11,
+   "p99": 9.05,
+   "max": 9.05,
+   "p99_unreliable": true
+  },
+  "act_key": {
+   "n": 50,
+   "min": 62.29,
+   "median": 62.66,
+   "mean": 62.87,
+   "p50": 62.67,
+   "p95": 64.03,
+   "p99": 65.02,
+   "max": 65.02,
+   "p99_unreliable": true
+  },
+  "act_scroll": {
+   "n": 30,
+   "min": 175.03,
+   "median": 185.35,
+   "mean": 192.1,
+   "p50": 186.75,
+   "p95": 247.41,
+   "p99": 267.59,
+   "max": 267.59,
+   "p99_unreliable": true
+  },
+  "act_click": {
+   "n": 30,
+   "min": 613.13,
+   "median": 614.1,
+   "mean": 614.21,
+   "p50": 614.1,
+   "p95": 615.85,
+   "p99": 616.02,
+   "max": 616.02,
+   "p99_unreliable": true
+  },
+  "act_type": {
+   "n": 30,
+   "min": 247.31,
+   "median": 253.38,
+   "mean": 255.63,
+   "p50": 253.55,
+   "p95": 283.24,
+   "p99": 288.66,
+   "max": 288.66,
+   "p99_unreliable": true
+  },
+  "act_menu": {
+   "n": 20,
+   "min": 1218.1,
+   "median": 1228.94,
+   "mean": 1229.11,
+   "p50": 1229.8,
+   "p95": 1244.09,
+   "p99": 1244.09,
+   "max": 1244.09,
+   "p99_unreliable": true
+  },
+  "observe_tcp": {
+   "n": 200,
+   "min": 111.15,
+   "median": 122.57,
+   "mean": 123.19,
+   "p50": 122.57,
+   "p95": 131.04,
+   "p99": 139.46,
+   "max": 140.07,
+   "p99_unreliable": false
+  },
+  "observe_mcp": {
+   "n": 200,
+   "min": 114.61,
+   "median": 124.87,
+   "mean": 125.43,
+   "p50": 124.88,
+   "p95": 134.34,
+   "p99": 141.96,
+   "max": 154.78,
+   "p99_unreliable": false
+  },
+  "find_tcp": {
+   "n": 200,
+   "min": 150.39,
+   "median": 164.62,
+   "mean": 166.17,
+   "p50": 164.63,
+   "p95": 174.27,
+   "p99": 247.34,
+   "max": 251.8,
+   "p99_unreliable": false
+  },
+  "find_mcp": {
+   "n": 200,
+   "min": 153.8,
+   "median": 165.32,
+   "mean": 165.91,
+   "p50": 165.32,
+   "p95": 175.32,
+   "p99": 177.22,
+   "max": 234.34,
+   "p99_unreliable": false
+  },
+  "serialize_json": {
+   "n": 200,
+   "min": 0.34,
+   "median": 0.39,
+   "mean": 0.48,
+   "p50": 0.39,
+   "p95": 0.83,
+   "p99": 0.97,
+   "max": 1.04,
+   "p99_unreliable": false
+  },
+  "parse_json": {
+   "n": 200,
+   "min": 0.42,
+   "median": 0.49,
+   "mean": 0.57,
+   "p50": 0.49,
+   "p95": 0.88,
+   "p99": 0.93,
+   "max": 1.03,
+   "p99_unreliable": false
+  }
+ },
+ "gtk4": {
+  "elements": 39,
+  "ping": {
+   "n": 800,
+   "min": 0.1,
+   "median": 0.15,
+   "mean": 0.17,
+   "p50": 0.15,
+   "p95": 0.3,
+   "p99": 0.9,
+   "max": 1.99,
+   "p99_unreliable": false
+  },
+  "detect": {
+   "n": 200,
+   "min": 0.58,
+   "median": 0.79,
+   "mean": 0.84,
+   "p50": 0.79,
+   "p95": 1.18,
+   "p99": 2.03,
+   "max": 2.04,
+   "p99_unreliable": false
+  },
+  "observe_cold": {
+   "n": 200,
+   "min": 14.36,
+   "median": 16.38,
+   "mean": 16.75,
+   "p50": 16.39,
+   "p95": 19.2,
+   "p99": 29.81,
+   "max": 30.78,
+   "p99_unreliable": false
+  },
+  "observe_warm": {
+   "n": 200,
+   "min": 4.3,
+   "median": 5.12,
+   "mean": 5.38,
+   "p50": 5.13,
+   "p95": 7.17,
+   "p99": 9.33,
+   "max": 10.89,
+   "p99_unreliable": false
+  },
+  "observe_expired": {
+   "n": 33,
+   "min": 14.69,
+   "median": 16.46,
+   "mean": 16.72,
+   "p50": 16.46,
+   "p95": 22.88,
+   "p99": 24.79,
+   "max": 24.79,
+   "p99_unreliable": true
+  },
+  "python_atspi_walk": {
+   "n": 33,
+   "min": 188.68,
+   "median": 202.11,
+   "mean": 205.37,
+   "p50": 202.11,
+   "p95": 239.89,
+   "p99": 245.69,
+   "max": 245.69,
+   "p99_unreliable": true
+  },
+  "find_exact": {
+   "n": 200,
+   "min": 85.98,
+   "median": 93.74,
+   "mean": 93.86,
+   "p50": 93.8,
+   "p95": 100.25,
+   "p99": 105.66,
+   "max": 107.49,
+   "p99_unreliable": false
+  },
+  "find_fuzzy": {
+   "n": 200,
+   "min": 84.09,
+   "median": 93.45,
+   "mean": 93.57,
+   "p50": 93.48,
+   "p95": 99.42,
+   "p99": 103.27,
+   "max": 110.61,
+   "p99_unreliable": false
+  },
+  "find_absent": {
+   "n": 20,
+   "min": 86.23,
+   "median": 91.69,
+   "mean": 91.66,
+   "p50": 91.74,
+   "p95": 96.38,
+   "p99": 96.38,
+   "max": 96.38,
+   "p99_unreliable": true
+  },
+  "click_by_name": {
+   "n": 33,
+   "min": 549.84,
+   "median": 551.48,
+   "mean": 551.81,
+   "p50": 551.48,
+   "p95": 557.18,
+   "p99": 558.45,
+   "max": 558.45,
+   "p99_unreliable": true
+  },
+  "loop_observe_act_observe": {
+   "n": 33,
+   "min": 545.4,
+   "median": 551.46,
+   "mean": 551.27,
+   "p50": 551.46,
+   "p95": 554.16,
+   "p99": 554.59,
+   "max": 554.59,
+   "p99_unreliable": true
+  },
+  "response_bytes": 6441,
+  "response_json_bytes": 7375,
+  "find_response_bytes": 713,
+  "wait_present": {
+   "n": 50,
+   "min": 79.24,
+   "median": 87.04,
+   "mean": 87.74,
+   "p50": 87.24,
+   "p95": 96.12,
+   "p99": 104.55,
+   "max": 104.55,
+   "p99_unreliable": true
+  },
+  "wait_timeout": {
+   "n": 20,
+   "min": 314.96,
+   "median": 321.08,
+   "mean": 322.27,
+   "p50": 321.5,
+   "p95": 331.9,
+   "p99": 331.9,
+   "max": 331.9,
+   "p99_unreliable": true
+  },
+  "act_focus": {
+   "n": 50,
+   "min": 613.23,
+   "median": 614.88,
+   "mean": 615.26,
+   "p50": 614.93,
+   "p95": 617.65,
+   "p99": 630.35,
+   "max": 630.35,
+   "p99_unreliable": true
+  },
+  "act_activate": {
+   "n": 50,
+   "min": 89.74,
+   "median": 101.35,
+   "mean": 105.33,
+   "p50": 101.48,
+   "p95": 124.05,
+   "p99": 222.92,
+   "max": 222.92,
+   "p99_unreliable": true
+  },
+  "act_window_activate": {
+   "n": 50,
+   "min": 3.45,
+   "median": 4.11,
+   "mean": 4.4,
+   "p50": 4.11,
+   "p95": 6.06,
+   "p99": 7.99,
+   "max": 7.99,
+   "p99_unreliable": true
+  },
+  "act_key": {
+   "n": 50,
+   "min": 62.24,
+   "median": 62.85,
+   "mean": 62.82,
+   "p50": 62.85,
+   "p95": 63.62,
+   "p99": 63.99,
+   "max": 63.99,
+   "p99_unreliable": true
+  },
+  "act_scroll": {
+   "n": 30,
+   "min": 142.81,
+   "median": 150.4,
+   "mean": 151.14,
+   "p50": 150.74,
+   "p95": 162.15,
+   "p99": 173.31,
+   "max": 173.31,
+   "p99_unreliable": true
+  },
+  "act_click": {
+   "n": 30,
+   "min": 613.36,
+   "median": 614.1,
+   "mean": 614.52,
+   "p50": 614.1,
+   "p95": 616.01,
+   "p99": 621.82,
+   "max": 621.82,
+   "p99_unreliable": true
+  },
+  "observe_tcp": {
+   "n": 200,
+   "min": 14.08,
+   "median": 16.38,
+   "mean": 16.73,
+   "p50": 16.38,
+   "p95": 19.92,
+   "p99": 24.23,
+   "max": 24.85,
+   "p99_unreliable": false
+  },
+  "observe_mcp": {
+   "n": 200,
+   "min": 14.41,
+   "median": 16.67,
+   "mean": 17.05,
+   "p50": 16.67,
+   "p95": 19.91,
+   "p99": 21.86,
+   "max": 24.44,
+   "p99_unreliable": false
+  },
+  "find_tcp": {
+   "n": 200,
+   "min": 83.77,
+   "median": 92.16,
+   "mean": 92.72,
+   "p50": 92.2,
+   "p95": 100.65,
+   "p99": 107.94,
+   "max": 108.4,
+   "p99_unreliable": false
+  },
+  "find_mcp": {
+   "n": 200,
+   "min": 83.25,
+   "median": 91.9,
+   "mean": 92.89,
+   "p50": 91.91,
+   "p95": 99.75,
+   "p99": 127.11,
+   "max": 155.45,
+   "p99_unreliable": false
+  },
+  "serialize_json": {
+   "n": 200,
+   "min": 0.07,
+   "median": 0.13,
+   "mean": 0.12,
+   "p50": 0.13,
+   "p95": 0.2,
+   "p99": 0.22,
+   "max": 0.26,
+   "p99_unreliable": false
+  },
+  "parse_json": {
+   "n": 200,
+   "min": 0.08,
+   "median": 0.08,
+   "mean": 0.1,
+   "p50": 0.08,
+   "p95": 0.15,
+   "p99": 0.19,
+   "max": 0.19,
+   "p99_unreliable": false
+  }
+ },
+ "limits": {
+  "tree": [
+   {
+    "rows": 50,
+    "elements": 74,
+    "truncated": false,
+    "observe_ms": {
+     "n": 10,
+     "min": 32.02,
+     "median": 35.6,
+     "mean": 35.7,
+     "p50": 35.67,
+     "p95": 38.52,
+     "p99": 38.52,
+     "max": 38.52,
+     "p99_unreliable": true
+    }
+   },
+   {
+    "rows": 150,
+    "elements": 174,
+    "truncated": false,
+    "observe_ms": {
+     "n": 10,
+     "min": 88.15,
+     "median": 91.69,
+     "mean": 91.64,
+     "p50": 91.92,
+     "p95": 97.61,
+     "p99": 97.61,
+     "max": 97.61,
+     "p99_unreliable": true
+    }
+   },
+   {
+    "rows": 250,
+    "elements": 250,
+    "truncated": true,
+    "observe_ms": {
+     "n": 10,
+     "min": 196.47,
+     "median": 203.41,
+     "mean": 204.75,
+     "p50": 203.89,
+     "p95": 215.13,
+     "p99": 215.13,
+     "max": 215.13,
+     "p99_unreliable": true
+    }
+   },
+   {
+    "rows": 400,
+    "elements": 250,
+    "truncated": true,
+    "observe_ms": {
+     "n": 10,
+     "min": 508.46,
+     "median": 534.21,
+     "mean": 987.8,
+     "p50": 535.46,
+     "p95": 4635.71,
+     "p99": 4635.71,
+     "max": 4635.71,
+     "p99_unreliable": true
+    }
+   },
+   {
+    "rows": 800,
+    "elements": 250,
+    "truncated": true,
+    "observe_ms": {
+     "n": 10,
+     "min": 1786.88,
+     "median": 2173.51,
+     "mean": 2406.11,
+     "p50": 2202.35,
+     "p95": 4036.52,
+     "p99": 4036.52,
+     "max": 4036.52,
+     "p99_unreliable": true
+    }
+   },
+   {
+    "rows": 1600,
+    "elements": 250,
+    "truncated": true,
+    "observe_ms": {
+     "n": 10,
+     "min": 5903.45,
+     "median": 6004.74,
+     "mean": 6176.03,
+     "p50": 6029.4,
+     "p95": 7502.12,
+     "p99": 7502.12,
+     "max": 7502.12,
+     "p99_unreliable": true
+    }
+   }
+  ]
+ }
+}

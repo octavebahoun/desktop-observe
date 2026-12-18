@@ -34,6 +34,7 @@ if [ "${1:-}" != --inside ]; then
   env -i PATH="$PATH" TERM="${TERM:-dumb}" USER="$(id -un)" LANG=C.UTF-8 \
     HOME="$work/home" XDG_RUNTIME_DIR="$work/run" E2E_WORK="$work" E2E_BIN="$bin" \
     E2E_LOGS="$logs" E2E_SIZE="${E2E_SIZE:-1280x720}" E2E_WM="${E2E_WM:-openbox}" \
+    E2E_EXT="${E2E_EXT:-on}" \
     DESKTOP_OBSERVE_ADDR="127.0.0.1:${E2E_PORT:-18765}" GSETTINGS_BACKEND=keyfile \
     dbus-run-session -- bash "${BASH_SOURCE[0]}" --inside "$@" 3>&1 4>&2 > "$logs/services.log" 2>&1
   exit
@@ -61,12 +62,24 @@ gnome)
   [ -d /tmp/.X11-unix ] || mkdir -m 1777 /tmp/.X11-unix
   mkdir -p "$HOME/.local/share/gnome-shell"
   cp -r "$root/extensions" "$HOME/.local/share/gnome-shell/"
-  gsettings set org.gnome.shell enabled-extensions "['desktop-observe-focus@local']"
+  # E2E_EXT=off : session témoin sans extension, pour comparer son coût dans GNOME Shell.
+  if [ "${E2E_EXT:-on}" = off ]; then
+    gsettings set org.gnome.shell enabled-extensions "[]"
+  else
+    gsettings set org.gnome.shell enabled-extensions "['desktop-observe-focus@local']"
+  fi
   gsettings set org.gnome.shell welcome-dialog-last-shown-version 999
   export XDG_SESSION_TYPE=wayland XDG_CURRENT_DESKTOP=GNOME WAYLAND_DISPLAY=e2e
   gnome-shell --headless --wayland-display=e2e --virtual-monitor "$E2E_SIZE" > "$E2E_LOGS/shell.log" 2>&1 &
-  wait_for 40 gdbus call --session --dest org.desktop_observe.Focus \
-    --object-path /org/desktop_observe/Focus --method org.desktop_observe.Focus.GetWindows
+  if [ "${E2E_EXT:-on}" = off ]; then
+    # Session témoin sans extension : on attend le shell lui-même.
+    wait_for 40 gdbus call --session --dest org.gnome.Shell \
+      --object-path /org/gnome/Shell --method org.freedesktop.DBus.Properties.Get \
+      org.gnome.Shell ShellVersion > /dev/null
+  else
+    wait_for 40 gdbus call --session --dest org.desktop_observe.Focus \
+      --object-path /org/desktop_observe/Focus --method org.desktop_observe.Focus.GetWindows
+  fi
   DISPLAY=$(grep -aom1 'X11 display :[0-9]*' "$E2E_LOGS/shell.log" | grep -o ':.*')
   XAUTHORITY=$(echo "$XDG_RUNTIME_DIR"/.mutter-Xwaylandauth.*)
   # Never ydotool: it would move the mouse of your real desktop.
