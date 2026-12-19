@@ -29,7 +29,7 @@ session X11, et un venv avec `tiktoken` (comptage de tokens local, modèle
 | `concurrency.py` | latence vue par N clients simultanés, attentes longues, mutations pendant les lectures |
 | `slow_timeout.py` | app qui gèle sa boucle principale : coût du délai, mise à l'écart, retour à la normale |
 | `window_switch.py` | premier observe après un changement de fenêtre, selon le délai laissé |
-| `soak.py` | campagne de 30 min (observations, focus, actions, apps) + stabilisation mémoire |
+| `soak.py` | campagne de 30 min (observations, focus, actions, apps) + pente mémoire (`trend.py`, fuite au-delà de 2 Kio/cycle) |
 | `extension_cost.py` | gnome-shell PSS avec/sans l'extension GNOME (session témoin `E2E_EXT=off`) |
 
 ## Protocole

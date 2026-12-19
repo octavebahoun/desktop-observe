@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Campagne de 30 minutes : observations, changements de focus, actions,
 ouvertures et fermetures d'applications. Échantillonne RAM, descripteurs et
-threads du serveur. Vérifie la stabilisation de la mémoire en fin de course.
+threads du serveur. Juge la mémoire sur la pente de la PSS (voir trend.py).
 
     session.sh gnome python3 benchmark/soak.py [--minutes 30]
 """
@@ -18,6 +18,7 @@ HERE = Path(__file__).resolve().parent
 ROOT = HERE.parent
 sys.path.insert(0, str(ROOT / "tests" / "e2e"))
 import client  # noqa: E402
+from trend import memory_trend  # noqa: E402
 
 WORK = Path(os.environ["E2E_WORK"])
 RESULTS = HERE / "results"
@@ -35,6 +36,18 @@ def server_pid():
         except OSError:
             pass
     raise RuntimeError("serveur introuvable")
+
+
+def build():
+    """Commit du code testé ; dirty si src/ ou Cargo diffèrent de ce commit."""
+    git = ["git", "-C", str(ROOT)]
+    try:
+        commit = subprocess.check_output(git + ["rev-parse", "HEAD"], text=True).strip()
+        dirty = bool(subprocess.check_output(
+            git + ["status", "--porcelain", "--", "src", "Cargo.toml", "Cargo.lock"], text=True).strip())
+        return {"commit": commit, "dirty": dirty}
+    except (OSError, subprocess.CalledProcessError):
+        return None
 
 
 def snapshot(pid):
@@ -57,7 +70,7 @@ def main():
     RESULTS.mkdir(exist_ok=True)
     env = "x11" if os.environ["XDG_SESSION_TYPE"] == "x11" else "gnome"
     pid = server_pid()
-    out = {"env": env, "samples": [], "events": [], "errors": []}
+    out = {"env": env, "build": build(), "samples": [], "events": [], "errors": []}
     # Fenêtre de travail présente pendant toute la campagne.
     bench = subprocess.Popen([ROOT / "tests" / "e2e" / "app.py", "Test bench", WORK / "bench.log"],
                              stderr=subprocess.DEVNULL)
@@ -97,14 +110,13 @@ def main():
 
     out["final"] = snapshot(pid)
     out["totals"] = {"observe": n_obs, "act": n_act, "apps_opened": n_open, "errors": len(out["errors"])}
-    # Stabilisation : médiane des 10 derniers relevés contre le pic.
     rss = [s["rss_kib"] for s in out["samples"] if s]
     fds = [s["fds"] for s in out["samples"] if s]
     out["memory"] = {
         "rss_start_kib": rss[0], "rss_max_kib": max(rss), "rss_end_kib": rss[-1],
-        "rss_last10_median_kib": sorted(rss[-10:])[len(rss[-10:]) // 2],
         "fds_start": fds[0], "fds_max": max(fds), "fds_end": fds[-1],
         "threads_end": out["final"]["threads"] if out["final"] else None,
+        "trend": memory_trend(out["samples"]),
     }
     f = RESULTS / f"{env}-soak.json"
     f.write_text(json.dumps(out, indent=1))

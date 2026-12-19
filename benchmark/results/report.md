@@ -127,7 +127,11 @@ observe app saine : 12 ms ; pendant le gel : 1504, 1503, 1503, 13, 5, 175 ms ; a
 
 ## Stabilité 30 min — gnome
 
-851 observe, 1637 act, 65 apps ouvertes, 0 erreurs. RSS : départ 9 MiB, pic 16 MiB, fin 16 MiB, médiane 10 derniers 16 MiB. fd : 13 → 14 (pic 14).
+824 observe, 1585 act, 63 apps ouvertes, 0 erreurs. RSS : départ 9 MiB, pic 11 MiB, fin 10 MiB. fd : 13 → 14 (pic 14).
+
+PSS 6.8 → 8.0 MiB ; pente sur la seconde moitié : -0.82 Kio/cycle (-23 Kio/min), seuil 2.0 Kio/cycle → **stable**.
+
+Binaire de ce soak : commit `d49d656` — soak lancé avant le commit, sur un arbre src/ identique (l'en-tête vaut pour les autres mesures).
 
 ## App lente AT-SPI — x11
 
@@ -135,7 +139,11 @@ observe app saine : 13 ms ; pendant le gel : 1208, 6, 6, 8, 7, 6 ms ; autre fen�
 
 ## Stabilité 30 min — x11
 
-741 observe, 1422 act, 60 apps ouvertes, 0 erreurs. RSS : départ 9 MiB, pic 17 MiB, fin 17 MiB, médiane 10 derniers 17 MiB. fd : 11 → 12 (pic 12).
+680 observe, 1300 act, 60 apps ouvertes, 0 erreurs. RSS : départ 9 MiB, pic 10 MiB, fin 9 MiB. fd : 11 → 12 (pic 12).
+
+PSS 6.7 → 7.1 MiB ; pente sur la seconde moitié : +0.24 Kio/cycle (+5 Kio/min), seuil 2.0 Kio/cycle → **stable**.
+
+Binaire de ce soak : commit `d49d656` — soak lancé avant le commit, sur un arbre src/ identique (l'en-tête vaut pour les autres mesures).
 
 ## Extension GNOME
 
@@ -164,6 +172,6 @@ Même machine (i5-6200U), mêmes fixtures, 50 essais : observe GTK 3 GNOME 106 m
 1. **Observe après `act window activate` sur la fenêtre déjà en focus (~1,1–1,7 s, GNOME)** : l'acquittement d'act est immédiat mais l'effet traîne ; détecter « déjà en focus » et sauter la remontée, ou attendre l'effet avant d'acquitter, gagnerait ~1,5 s par boucle sur ce motif.
 2. **`act menu` (~1,2–1,4 s)** : l'opération la plus lente mesurée ; le parcours du menu passe par des aller-retours AT-SPI successifs. Un chemin dédié X11 (clic direct sur la géométrie du menu) ou moins de stabilisation entre les clics est à évaluer.
 3. **`act click` (~550–620 ms)** : dominé par les pauses de stabilisation anti-double-clic ; une stabilisation conditionnelle (arrêt dès que l'app accuse le clic) serait à mesurer avant/après.
-4. **Rien d'autre de significatif** : TCP≈MCP, sérialisation ~0,5 ms, mémo de 2 s efficace (observe chaud 4–7 ms), RAM 6,5→10,4 MiB stable sur 30 min, lecture Python AT-SPI ≈ observe (le coût est dans AT-SPI/D-Bus lui-même, pas dans le parcours du serveur).
+4. **Rien d'autre de significatif** : TCP≈MCP, sérialisation ~0,5 ms, mémo de 2 s efficace (observe chaud 4–7 ms), RAM sur 30 min : gnome stable (-0.8 Kio/cycle), x11 stable (+0.2 Kio/cycle), lecture Python AT-SPI ≈ observe (le coût est dans AT-SPI/D-Bus lui-même, pas dans le parcours du serveur).
 
 Tests non exécutables : fixture Electron absente de la machine (pas de binaire electron), capture `import` faite en X11 seulement, perf stat/flamegraph indisponibles sans privilège (paranoid=4), cgroup v2 sans délégation.

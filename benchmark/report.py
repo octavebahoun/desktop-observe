@@ -16,6 +16,7 @@ import matplotlib
 
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
+from trend import memory_trend  # noqa: E402
 
 plt.rcParams.update({"figure.dpi": 110, "font.size": 9})
 
@@ -242,6 +243,7 @@ def main():
                 rep += [""]
 
     # App lente et soak.
+    soak_trends = {}
     for e in envs:
         s = load(f"{e}-slow*.json")
         if s:
@@ -256,12 +258,24 @@ def main():
         if so:
             d = json.loads(so[0].read_text())
             m = d["memory"]
+            tr = memory_trend(d["samples"])
+            soak_trends[e] = tr
             rep += [f"## Stabilité 30 min — {e}", ""]
             rep.append(f"{d['totals']['observe']} observe, {d['totals']['act']} act, "
                        f"{d['totals']['apps_opened']} apps ouvertes, {d['totals']['errors']} erreurs. "
                        f"RSS : départ {m['rss_start_kib'] // 1024} MiB, pic {m['rss_max_kib'] // 1024} MiB, "
-                       f"fin {m['rss_end_kib'] // 1024} MiB, médiane 10 derniers {m['rss_last10_median_kib'] // 1024} MiB. "
+                       f"fin {m['rss_end_kib'] // 1024} MiB. "
                        f"fd : {m['fds_start']} → {m['fds_end']} (pic {m['fds_max']}).")
+            if "pss_kib_per_cycle" in tr:
+                rep.append(f"\nPSS {tr['pss_start_kib'] / 1024:.1f} → {tr['pss_end_kib'] / 1024:.1f} MiB ; "
+                           f"pente sur la seconde moitié : {tr['pss_kib_per_cycle']:+.2f} Kio/cycle "
+                           f"({tr['pss_kib_per_min']:+.0f} Kio/min), seuil {tr['threshold_kib_per_cycle']} Kio/cycle "
+                           f"→ **{tr['verdict']}**.")
+            b = d.get("build")
+            if b:
+                rep.append(f"\nBinaire de ce soak : commit `{b['commit'][:7]}`"
+                           f"{' + modifications non commitées' if b['dirty'] else ''}"
+                           f"{' — ' + b['note'] if b.get('note') else ''} (l'en-tête vaut pour les autres mesures).")
             rep += [""]
 
     ext = [load("gnome-extension-on.json"), load("gnome-extension-off.json")]
@@ -321,6 +335,10 @@ def main():
 
     # Optimisations proposées, classées par impact mesuré. Aucune n'est
     # appliquée : elles exigeraient une nouvelle référence avant/après.
+    ram_verdict = ", ".join(
+        f"{e} {tr['verdict']} ({tr['pss_kib_per_cycle']:+.1f} Kio/cycle)"
+        for e, tr in soak_trends.items() if "pss_kib_per_cycle" in tr
+    ) or "pas de soak"
     rep += ["## Optimisations proposées (par impact mesuré)", ""]
     rep.append("1. **Observe après `act window activate` sur la fenêtre déjà en focus (~1,1–1,7 s, GNOME)** : "
                "l'acquittement d'act est immédiat mais l'effet traîne ; détecter « déjà en focus » et sauter la "
@@ -331,7 +349,7 @@ def main():
     rep.append("3. **`act click` (~550–620 ms)** : dominé par les pauses de stabilisation anti-double-clic ; "
                "une stabilisation conditionnelle (arrêt dès que l'app accuse le clic) serait à mesurer avant/après.")
     rep.append("4. **Rien d'autre de significatif** : TCP≈MCP, sérialisation ~0,5 ms, mémo de 2 s efficace "
-               "(observe chaud 4–7 ms), RAM 6,5→10,4 MiB stable sur 30 min, lecture Python AT-SPI ≈ observe "
+               f"(observe chaud 4–7 ms), RAM sur 30 min : {ram_verdict}, lecture Python AT-SPI ≈ observe "
                "(le coût est dans AT-SPI/D-Bus lui-même, pas dans le parcours du serveur).")
     rep += [""]
     rep.append("Tests non exécutables : fixture Electron absente de la machine (pas de binaire "
