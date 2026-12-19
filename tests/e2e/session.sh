@@ -34,7 +34,7 @@ if [ "${1:-}" != --inside ]; then
   env -i PATH="$PATH" TERM="${TERM:-dumb}" USER="$(id -un)" LANG=C.UTF-8 \
     HOME="$work/home" XDG_RUNTIME_DIR="$work/run" E2E_WORK="$work" E2E_BIN="$bin" \
     E2E_LOGS="$logs" E2E_SIZE="${E2E_SIZE:-1280x720}" E2E_WM="${E2E_WM:-openbox}" \
-    E2E_EXT="${E2E_EXT:-on}" \
+    E2E_EXT="${E2E_EXT:-on}" E2E_WRAP="${E2E_WRAP:-}" \
     DESKTOP_OBSERVE_ADDR="127.0.0.1:${E2E_PORT:-18765}" GSETTINGS_BACKEND=keyfile \
     dbus-run-session -- bash "${BASH_SOURCE[0]}" --inside "$@" 3>&1 4>&2 > "$logs/services.log" 2>&1
   exit
@@ -101,6 +101,7 @@ x11)
   ;;
 esac
 
-"$E2E_BIN/desktop-observe" 2> "$E2E_LOGS/server.log" &
+# E2E_WRAP: optional command prefix for the server (e.g. "heaptrack -o FILE").
+$E2E_WRAP "$E2E_BIN/desktop-observe" 2> "$E2E_LOGS/server.log" &
 wait_for 10 python3 "$here/client.py" ping
 "$@"
