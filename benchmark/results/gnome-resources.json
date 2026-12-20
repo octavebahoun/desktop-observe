@@ -1,0 +1,145 @@
+{
+ "env": "gnome",
+ "cores": 4,
+ "actors": {
+  "server": 1,
+  "gnome-shell": 1
+ },
+ "idle_0_client": {
+  "server": {
+   "rss_mib_mean": 6.52,
+   "rss_mib_max": 6.52,
+   "pss_kib_mean": 4172,
+   "private_kib_mean": 4156,
+   "hwm_kib": 6676,
+   "threads_mean": 7.0,
+   "fds_mean": 13.0,
+   "cpu_pct_mean": 0.07,
+   "cpu_pct_max": 0.87,
+   "ctx_switches_s": 0.0
+  },
+  "gnome-shell": {
+   "rss_mib_mean": 218.13,
+   "rss_mib_max": 218.21,
+   "pss_kib_mean": 131276,
+   "private_kib_mean": 104294,
+   "hwm_kib": 223904,
+   "threads_mean": 22.0,
+   "fds_mean": 78.0,
+   "cpu_pct_mean": 0.06,
+   "cpu_pct_max": 0.87,
+   "ctx_switches_s": 0.4
+  },
+  "xvfb": null,
+  "openbox": null,
+  "apps": null
+ },
+ "observe_1_clients": {
+  "server": {
+   "rss_mib_mean": 10.04,
+   "rss_mib_max": 10.18,
+   "pss_kib_mean": 7773,
+   "private_kib_mean": 7757,
+   "hwm_kib": 10424,
+   "threads_mean": 7.0,
+   "fds_mean": 14.7,
+   "cpu_pct_mean": 12.18,
+   "cpu_pct_max": 13.25,
+   "ctx_switches_s": 2504.4
+  },
+  "gnome-shell": {
+   "rss_mib_mean": 217.07,
+   "rss_mib_max": 218.29,
+   "pss_kib_mean": 130190,
+   "private_kib_mean": 103203,
+   "hwm_kib": 223904,
+   "threads_mean": 22.0,
+   "fds_mean": 78.0,
+   "cpu_pct_mean": 6.78,
+   "cpu_pct_max": 7.37,
+   "ctx_switches_s": 1001.0
+  },
+  "apps": null
+ },
+ "observe_5_clients": {
+  "server": {
+   "rss_mib_mean": 10.27,
+   "rss_mib_max": 10.28,
+   "pss_kib_mean": 8009,
+   "private_kib_mean": 7993,
+   "hwm_kib": 10524,
+   "threads_mean": 7.0,
+   "fds_mean": 14.9,
+   "cpu_pct_mean": 13.17,
+   "cpu_pct_max": 14.13,
+   "ctx_switches_s": 2303.1
+  },
+  "gnome-shell": {
+   "rss_mib_mean": 217.16,
+   "rss_mib_max": 217.8,
+   "pss_kib_mean": 125775,
+   "private_kib_mean": 103050,
+   "hwm_kib": 223904,
+   "threads_mean": 22.0,
+   "fds_mean": 78.0,
+   "cpu_pct_mean": 2.94,
+   "cpu_pct_max": 4.75,
+   "ctx_switches_s": 551.4
+  },
+  "apps": null
+ },
+ "observe_10_clients": {
+  "server": {
+   "rss_mib_mean": 10.28,
+   "rss_mib_max": 10.32,
+   "pss_kib_mean": 8023,
+   "private_kib_mean": 8011,
+   "hwm_kib": 10756,
+   "threads_mean": 7.0,
+   "fds_mean": 14.9,
+   "cpu_pct_mean": 9.81,
+   "cpu_pct_max": 11.5,
+   "ctx_switches_s": 2306.3
+  },
+  "gnome-shell": {
+   "rss_mib_mean": 216.15,
+   "rss_mib_max": 216.87,
+   "pss_kib_mean": 123360,
+   "private_kib_mean": 101869,
+   "hwm_kib": 223904,
+   "threads_mean": 22.0,
+   "fds_mean": 78.0,
+   "cpu_pct_mean": 4.4,
+   "cpu_pct_max": 5.63,
+   "ctx_switches_s": 818.8
+  },
+  "apps": null
+ },
+ "load_find_observe_10": {
+  "server": {
+   "rss_mib_mean": 10.38,
+   "rss_mib_max": 10.43,
+   "pss_kib_mean": 8118,
+   "private_kib_mean": 8106,
+   "hwm_kib": 10756,
+   "threads_mean": 7.0,
+   "fds_mean": 15.0,
+   "cpu_pct_mean": 14.49,
+   "cpu_pct_max": 19.5,
+   "ctx_switches_s": 2732.2
+  },
+  "gnome-shell": {
+   "rss_mib_mean": 215.68,
+   "rss_mib_max": 215.75,
+   "pss_kib_mean": 123025,
+   "private_kib_mean": 101838,
+   "hwm_kib": 223904,
+   "threads_mean": 22.0,
+   "fds_mean": 78.0,
+   "cpu_pct_mean": 0.38,
+   "cpu_pct_max": 0.63,
+   "ctx_switches_s": 49.9
+  },
+  "apps": null
+ }
+}

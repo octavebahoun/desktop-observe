@@ -1,0 +1,23 @@
+{
+ "env": "x11",
+ "observe_after_activate_00": {
+  "median": 148.5,
+  "p95": 183.3,
+  "n": 10
+ },
+ "observe_after_activate_03": {
+  "median": 149.0,
+  "p95": 163.1,
+  "n": 10
+ },
+ "observe_after_activate_08": {
+  "median": 145.8,
+  "p95": 153.8,
+  "n": 10
+ },
+ "observe_after_activate_15": {
+  "median": 150.1,
+  "p95": 156.5,
+  "n": 10
+ }
+}

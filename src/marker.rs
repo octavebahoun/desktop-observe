@@ -6,7 +6,8 @@ use std::sync::mpsc::{channel, Receiver, Sender};
 use std::sync::OnceLock;
 use std::time::{Duration, Instant};
 use x11rb::connection::Connection;
-use x11rb::errors::ConnectionError;
+use std::cell::Cell;
+use x11rb::errors::ReplyError;
 use x11rb::protocol::shape::{self, ConnectionExt as _};
 use x11rb::protocol::xproto::*;
 use x11rb::rust_connection::RustConnection;
@@ -64,7 +65,15 @@ struct Overlay {
     image: Pixmap,
     gc: Gcontext,
     composited: bool,
+    frames: Cell<u32>,
 }
+
+// x11rb keeps every request it sends until the server is known to have
+// processed it, and the marker never waits for a reply: without a round
+// trip that queue grows for the whole life of the server (~7 requests a
+// frame). A sync every SYNC_EVERY frames, and at the end of each
+// animation, lets x11rb drop them.
+const SYNC_EVERY: u32 = 60;
 
 impl Overlay {
     fn open() -> Option<Self> {
@@ -90,10 +99,21 @@ impl Overlay {
             .ok()?;
         let manager = conn.intern_atom(false, format!("_NET_WM_CM_S{n}").as_bytes()).ok()?.reply().ok()?.atom;
         let composited = conn.get_selection_owner(manager).ok()?.reply().ok()?.owner != x11rb::NONE;
-        Some(Overlay { conn, win, image, gc, composited })
+        Some(Overlay { conn, win, image, gc, composited, frames: Cell::new(0) })
     }
 
-    fn draw(&self, scene: &Scene) -> Result<(), ConnectionError> {
+    // Round trip to the server (see SYNC_EVERY).
+    fn sync(&self) -> Result<(), ReplyError> {
+        let t = Instant::now();
+        self.conn.sync()?;
+        self.frames.set(0);
+        if crate::atspi_conn::profile_on() {
+            eprintln!("[marker] sync {} us", t.elapsed().as_micros());
+        }
+        Ok(())
+    }
+
+    fn draw(&self, scene: &Scene) -> Result<(), ReplyError> {
         let (c, win, size) = (&self.conn, self.win, SIZE as u16);
         let mut pixels = scene.draw().take();
         for p in pixels.as_chunks_mut::<4>().0 {
@@ -111,12 +131,16 @@ impl Overlay {
         c.configure_window(win, &ConfigureWindowAux::new().x(x).y(y).stack_mode(StackMode::ABOVE))?;
         c.map_window(win)?;
         c.clear_area(false, win, 0, 0, 0, 0)?;
-        c.flush()
+        self.frames.set(self.frames.get() + 1);
+        if self.frames.get() >= SYNC_EVERY {
+            return self.sync();
+        }
+        Ok(c.flush()?)
     }
 
-    fn hide(&self) -> Result<(), ConnectionError> {
+    fn hide(&self) -> Result<(), ReplyError> {
         self.conn.unmap_window(self.win)?;
-        self.conn.flush()
+        self.sync()
     }
 }
 

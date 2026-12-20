@@ -1,0 +1,8 @@
+{
+ "extension": "on",
+ "pss_kib_mean": 133638,
+ "pss_kib_max": 148297,
+ "rss_kib_mean": 207526,
+ "private_kib_mean": 117318,
+ "hwm_kib": 261392
+}

@@ -1,0 +1,117 @@
+{
+ "env": "x11",
+ "cores": 4,
+ "actors": {
+  "server": 1,
+  "xvfb": 1,
+  "openbox": 1
+ },
+ "idle_0_client": {
+  "server": {
+   "rss_mib_mean": 6.52,
+   "rss_mib_max": 6.52,
+   "pss_kib_mean": 4171,
+   "private_kib_mean": 4156,
+   "hwm_kib": 6676,
+   "threads_mean": 5.0,
+   "fds_mean": 11.0,
+   "cpu_pct_mean": 0.0,
+   "cpu_pct_max": 0,
+   "ctx_switches_s": 0.0
+  },
+  "gnome-shell": null,
+  "xvfb": {
+   "rss_mib_mean": 61.11,
+   "rss_mib_max": 61.11,
+   "pss_kib_mean": 21194,
+   "private_kib_mean": 15096,
+   "hwm_kib": 67560,
+   "threads_mean": 1.0,
+   "fds_mean": 13.0,
+   "cpu_pct_mean": 0.0,
+   "cpu_pct_max": 0,
+   "ctx_switches_s": 0.0
+  },
+  "openbox": {
+   "rss_mib_mean": 19.95,
+   "rss_mib_max": 19.95,
+   "pss_kib_mean": 7384,
+   "private_kib_mean": 6156,
+   "hwm_kib": 20432,
+   "threads_mean": 2.0,
+   "fds_mean": 8.0,
+   "cpu_pct_mean": -0.0,
+   "cpu_pct_max": -0.0,
+   "ctx_switches_s": 0.0
+  },
+  "apps": null
+ },
+ "observe_1_clients": {
+  "server": {
+   "rss_mib_mean": 10.01,
+   "rss_mib_max": 10.08,
+   "pss_kib_mean": 7743,
+   "private_kib_mean": 7728,
+   "hwm_kib": 10324,
+   "threads_mean": 5.0,
+   "fds_mean": 13.0,
+   "cpu_pct_mean": 14.15,
+   "cpu_pct_max": 16.62,
+   "ctx_switches_s": 7694.2
+  },
+  "gnome-shell": null,
+  "apps": null
+ },
+ "observe_5_clients": {
+  "server": {
+   "rss_mib_mean": 10.19,
+   "rss_mib_max": 10.19,
+   "pss_kib_mean": 7931,
+   "private_kib_mean": 7916,
+   "hwm_kib": 10436,
+   "threads_mean": 5.0,
+   "fds_mean": 13.3,
+   "cpu_pct_mean": 14.79,
+   "cpu_pct_max": 16.62,
+   "ctx_switches_s": 7771.5
+  },
+  "gnome-shell": null,
+  "apps": null
+ },
+ "observe_10_clients": {
+  "server": {
+   "rss_mib_mean": 10.2,
+   "rss_mib_max": 10.22,
+   "pss_kib_mean": 7939,
+   "private_kib_mean": 7925,
+   "hwm_kib": 10468,
+   "threads_mean": 5.0,
+   "fds_mean": 13.1,
+   "cpu_pct_mean": 11.79,
+   "cpu_pct_max": 16.12,
+   "ctx_switches_s": 6129.7
+  },
+  "gnome-shell": null,
+  "apps": null
+ },
+ "load_find_observe_10": {
+  "server": {
+   "rss_mib_mean": 10.29,
+   "rss_mib_max": 10.32,
+   "pss_kib_mean": 8031,
+   "private_kib_mean": 8017,
+   "hwm_kib": 10568,
+   "threads_mean": 5.0,
+   "fds_mean": 12.9,
+   "cpu_pct_mean": 20.67,
+   "cpu_pct_max": 24.62,
+   "ctx_switches_s": 3912.6
+  },
+  "gnome-shell": null,
+  "apps": null
+ },
+ "xdotool_shortlived": {
+  "spawns": 15,
+  "observed_ms": 9699
+ }
+}

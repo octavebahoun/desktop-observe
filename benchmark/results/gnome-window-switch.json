@@ -1,0 +1,29 @@
+{
+ "env": "gnome",
+ "observe_after_reactivate_same_window": [
+  1708.4,
+  1136.7,
+  132.8,
+  136.0
+ ],
+ "observe_after_activate_00": {
+  "median": 112.5,
+  "p95": 133.3,
+  "n": 10
+ },
+ "observe_after_activate_03": {
+  "median": 113.6,
+  "p95": 122.6,
+  "n": 10
+ },
+ "observe_after_activate_08": {
+  "median": 109.6,
+  "p95": 115.4,
+  "n": 10
+ },
+ "observe_after_activate_15": {
+  "median": 111.0,
+  "p95": 123.4,
+  "n": 10
+ }
+}

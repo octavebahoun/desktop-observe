@@ -1,0 +1,447 @@
+{
+ "env": "gnome",
+ "reps": 20,
+ "click_effect": {
+  "reps": 20,
+  "ok": 20,
+  "rate": 1.0,
+  "detail": [
+   [
+    {
+     "action": "click",
+     "button": 1,
+     "count": 1,
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": true,
+      "height": 34,
+      "name": "Add one",
+      "role": "button",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 91,
+      "window": "Test bench",
+      "x": 220,
+      "y": 152
+     },
+     "ok": true,
+     "strategy": "pointer",
+     "type": "act_result",
+     "x": 265,
+     "y": 169,
+     "agent_cursor": {
+      "x": 265,
+      "y": 169
+     },
+     "last_action": "click",
+     "cursor_updated_at": 1797593467
+    },
+    "1"
+   ],
+   [
+    {
+     "action": "click",
+     "button": 1,
+     "count": 1,
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": true,
+      "height": 34,
+      "name": "Add one",
+      "role": "button",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 91,
+      "window": "Test bench",
+      "x": 220,
+      "y": 152
+     },
+     "ok": true,
+     "strategy": "pointer",
+     "type": "act_result",
+     "x": 265,
+     "y": 169,
+     "agent_cursor": {
+      "x": 265,
+      "y": 169
+     },
+     "last_action": "click",
+     "cursor_updated_at": 1797593469
+    },
+    "2"
+   ],
+   [
+    {
+     "action": "click",
+     "button": 1,
+     "count": 1,
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": true,
+      "height": 34,
+      "name": "Add one",
+      "role": "button",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 91,
+      "window": "Test bench",
+      "x": 220,
+      "y": 152
+     },
+     "ok": true,
+     "strategy": "pointer",
+     "type": "act_result",
+     "x": 265,
+     "y": 169,
+     "agent_cursor": {
+      "x": 265,
+      "y": 169
+     },
+     "last_action": "click",
+     "cursor_updated_at": 1797593469
+    },
+    "3"
+   ]
+  ]
+ },
+ "type_effect": {
+  "reps": 20,
+  "ok": 20,
+  "rate": 1.0,
+  "detail": [
+   [
+    {
+     "action": "type",
+     "chars": 6,
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": false,
+      "height": 34,
+      "name": "Name",
+      "role": "text",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 310,
+      "window": "Test bench",
+      "x": 220,
+      "y": 194
+     },
+     "ok": true,
+     "type": "act_result",
+     "agent_cursor": {
+      "x": 375,
+      "y": 211
+     },
+     "last_action": "type",
+     "cursor_updated_at": 1797593480
+    },
+    "name octave"
+   ],
+   [
+    {
+     "action": "type",
+     "chars": 6,
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": true,
+      "height": 34,
+      "name": "Name",
+      "role": "text",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 310,
+      "window": "Test bench",
+      "x": 220,
+      "y": 194
+     },
+     "ok": true,
+     "type": "act_result",
+     "agent_cursor": {
+      "x": 375,
+      "y": 211
+     },
+     "last_action": "type",
+     "cursor_updated_at": 1797593480
+    },
+    "name octave"
+   ],
+   [
+    {
+     "action": "type",
+     "chars": 6,
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": true,
+      "height": 34,
+      "name": "Name",
+      "role": "text",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 310,
+      "window": "Test bench",
+      "x": 220,
+      "y": 194
+     },
+     "ok": true,
+     "type": "act_result",
+     "agent_cursor": {
+      "x": 375,
+      "y": 211
+     },
+     "last_action": "type",
+     "cursor_updated_at": 1797593481
+    },
+    "name octave"
+   ]
+  ]
+ },
+ "focus_effect": {
+  "reps": 20,
+  "ok": 20,
+  "rate": 1.0,
+  "detail": [
+   "focus name",
+   "focus name",
+   "focus name"
+  ]
+ },
+ "activate_effect": {
+  "reps": 20,
+  "ok": 20,
+  "rate": 1.0,
+  "detail": [
+   [
+    {
+     "action": "activate",
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": false,
+      "height": 34,
+      "name": "Add one",
+      "role": "button",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 91,
+      "window": "Test bench",
+      "x": 220,
+      "y": 152
+     },
+     "ok": true,
+     "strategy": "atspi:click",
+     "type": "act_result",
+     "agent_cursor": {
+      "x": 265,
+      "y": 169
+     },
+     "last_action": "click",
+     "cursor_updated_at": 1797593493
+    },
+    "21"
+   ],
+   [
+    {
+     "action": "activate",
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": false,
+      "height": 34,
+      "name": "Add one",
+      "role": "button",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 91,
+      "window": "Test bench",
+      "x": 220,
+      "y": 152
+     },
+     "ok": true,
+     "strategy": "atspi:click",
+     "type": "act_result",
+     "agent_cursor": {
+      "x": 265,
+      "y": 169
+     },
+     "last_action": "click",
+     "cursor_updated_at": 1797593493
+    },
+    "22"
+   ],
+   [
+    {
+     "action": "activate",
+     "element": {
+      "app": "app.py",
+      "checked": false,
+      "expanded": false,
+      "focused": false,
+      "height": 34,
+      "name": "Add one",
+      "role": "button",
+      "selected": false,
+      "sensitive": true,
+      "showing": true,
+      "width": 91,
+      "window": "Test bench",
+      "x": 220,
+      "y": 152
+     },
+     "ok": true,
+     "strategy": "atspi:click",
+     "type": "act_result",
+     "agent_cursor": {
+      "x": 265,
+      "y": 169
+     },
+     "last_action": "click",
+     "cursor_updated_at": 1797593493
+    },
+    "23"
+   ]
+  ]
+ },
+ "scroll_effect": {
+  "reps": 20,
+  "ok": 20,
+  "rate": 1.0,
+  "detail": [
+   "scrolled down",
+   "scrolled down",
+   "scrolled down"
+  ]
+ },
+ "ack_vs_effect_ms": [
+  [
+   216.3,
+   216.1
+  ],
+  [
+   615.0,
+   615.0
+  ],
+  [
+   614.1,
+   614.1
+  ],
+  [
+   614.6,
+   614.5
+  ],
+  [
+   614.8,
+   614.8
+  ],
+  [
+   614.4,
+   614.4
+  ],
+  [
+   613.7,
+   613.7
+  ],
+  [
+   614.1,
+   614.0
+  ],
+  [
+   614.3,
+   614.2
+  ],
+  [
+   614.4,
+   614.3
+  ],
+  [
+   614.9,
+   614.8
+  ],
+  [
+   613.9,
+   613.9
+  ],
+  [
+   614.6,
+   614.5
+  ],
+  [
+   613.7,
+   613.7
+  ],
+  [
+   614.0,
+   614.0
+  ],
+  [
+   613.1,
+   613.0
+  ],
+  [
+   614.2,
+   614.1
+  ],
+  [
+   614.6,
+   614.6
+  ],
+  [
+   613.9,
+   613.8
+  ],
+  [
+   615.0,
+   615.0
+  ]
+ ],
+ "geometry_refs": {
+  "reps": 20,
+  "ok": 20,
+  "rate": 1.0,
+  "detail": [
+   "role=button, tailles exactes, écart cadre 26 px",
+   "role=button, tailles exactes, écart cadre 26 px",
+   "role=button, tailles exactes, écart cadre 26 px"
+  ]
+ },
+ "cache_external_focus": {
+  "reps": 10,
+  "ok": 10,
+  "rate": 1.0,
+  "detail": [
+   "focus vu",
+   "focus vu",
+   "focus vu",
+   "focus vu",
+   "focus vu",
+   "focus vu",
+   "focus vu",
+   "focus vu",
+   "focus vu",
+   "focus vu"
+  ]
+ },
+ "memo_frais_avec_focus_externe": "focus vu",
+ "windows_count": 2
+}

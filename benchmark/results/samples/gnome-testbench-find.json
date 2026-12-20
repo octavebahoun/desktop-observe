@@ -1,0 +1,1 @@
+{"count":1,"elements":[{"actions":["click"],"app":"app.py","checked":false,"expanded":false,"focused":true,"height":34,"name":"Add one","ref":406,"role":"button","selected":false,"sensitive":true,"showing":true,"width":91,"window":"Test bench","x":220,"y":152}],"ok":true,"query":"name=\"Add one\" window=\"Test bench\"","type":"found"}
