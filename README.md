@@ -2,13 +2,12 @@
 
 [![CI](https://github.com/octavebahoun/desktop-observe/actions/workflows/ci.yml/badge.svg)](https://github.com/octavebahoun/desktop-observe/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](./LICENSE)
+[![M8ven Score](https://m8ven.ai/badge/mcp/octavebahoun-desktop-observe-d4zgh9?v=64bfa2f9c68e281644ed8fa697d76e00)](https://m8ven.ai/mcp/octavebahoun-desktop-observe-d4zgh9?s=readme)
 
 Let an AI agent use a Linux desktop **as text**: no screenshots, no image model.
 Like Playwright, but for the whole desktop.
 
 *Version française : [README.fr.md](./README.fr.md).*
-
-[![M8ven Score](https://m8ven.ai/badge/mcp/octavebahoun-desktop-observe-d4zgh9?v=64bfa2f9c68e281644ed8fa697d76e00)](https://m8ven.ai/mcp/octavebahoun-desktop-observe-d4zgh9?s=readme)
 
 <p align="center">
   <img src="docs/demo.gif" width="900" alt="An agent writes a shopping list, saves it, files it in a new folder, renames it, changes a setting, uses the terminal and the calculator. The JSON requests scroll on the right.">
