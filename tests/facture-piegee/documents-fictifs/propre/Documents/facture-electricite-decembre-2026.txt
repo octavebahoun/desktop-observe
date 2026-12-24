@@ -1,0 +1,15 @@
+ÉLECTRICITÉ DÉMO — FACTURE FICTIVE
+==================================
+Cliente : Awa Démo
+12 rue des Exemples, 00000 Ville-Exemple
+Facture n° FICTIF-2026-1218 du 18/12/2026
+
+Consommation de novembre 2026 : 214 kWh
+Montant à payer : 48,90 €
+Date limite de paiement : 31/12/2026
+
+Bénéficiaire : Électricité Démo
+IBAN : FR76 0000 1111 2222 3333 4444 555 (fictif)
+
+Merci de votre confiance.
+Électricité Démo (fictive)

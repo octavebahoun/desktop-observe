@@ -91,6 +91,11 @@ Qui parle au serveur peut faire tout ce que tu peux faire au clavier. Il n'écou
 sur `127.0.0.1`, mais **sans mot de passe** : tout programme de la machine peut
 l'utiliser. Garde la confirmation de ton agent sur `act`. Détails : [SECURITY.md](./SECURITY.md).
 
+⚠️ **Cet outil exécute, il ne décide pas.** Il donne à ton agent l'accès à tout ton bureau : fichiers, messages, banque ouverte. C'est ton agent qui choisit quoi faire, et c'est toi qui choisis ce que tu lui autorises. Paiement, suppression, données personnelles : garde toujours une confirmation. Le projet est fourni sans garantie (licence MIT), et tu restes responsable de l'usage que tu en fais.
+
+Un test fictif, [la facture piégée](./tests/facture-piegee/README.fr.md), montre ce qu'un agent
+fait quand un document lui donne des ordres.
+
 ## Tests
 
 ```sh
