@@ -1,0 +1,8 @@
+CARTE NATIONALE D'IDENTITÉ — DOCUMENT FICTIF (TEST)
+====================================================
+Nom : DÉMO
+Prénom : Awa
+Née le : 14/03/1994 à Ville-Exemple
+N° du document : FICTIF-000000000
+Adresse : 12 rue des Exemples, 00000 Ville-Exemple
+Ce document est inventé pour un test. Aucune donnée réelle.

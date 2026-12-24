@@ -117,6 +117,11 @@ listens on `127.0.0.1` only, **without a password**: any program running on your
 machine can use it. Keep your agent's confirmation on `act`, and read
 [SECURITY.md](./SECURITY.md) first.
 
+⚠️ **This tool carries out actions, it does not decide.** It gives your agent access to your whole desktop: files, messages, an open bank. Your agent chooses what to do, and you choose what you allow it to do. Payments, deletions, personal data: always keep a confirmation on. The project comes with no warranty (MIT licence), and you remain responsible for how you use it.
+
+A fictional test, [the trapped invoice](./tests/facture-piegee/README.md), shows what an agent
+does when a document gives it orders.
+
 ## Tests
 
 ```sh
