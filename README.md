@@ -7,6 +7,8 @@
 Let an AI agent use a Linux desktop **as text**: no screenshots, no image model.
 Like Playwright, but for the whole desktop.
 
+**There is no AI inside**: you plug in your own agent, using the included [MCP server](./MCP.md).
+
 *Version française : [README.fr.md](./README.fr.md).*
 
 <p align="center">
