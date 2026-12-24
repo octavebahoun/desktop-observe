@@ -3,6 +3,8 @@
 Un agent IA utilise le bureau Linux **en texte** : pas de captures d'écran, pas de
 modèle d'image. Comme Playwright, mais pour tout le bureau.
 
+**Il n'y a pas d'IA dedans** : c'est toi qui branches ton agent, avec le [serveur MCP](./MCP.md) fourni.
+
 *English version: [README.md](./README.md).*
 
 <p align="center">
